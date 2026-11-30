@@ -1,11 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
   "installCommand": "cd prototype && npm install",
   "buildCommand": "cd prototype && npm run build",
   "outputDirectory": "prototype/dist/client",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|meetvoy/).*)",
       "destination": "/index.html"
     }
   ]
