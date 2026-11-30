@@ -1,0 +1,26 @@
+# Plan journey prototype QA
+
+Checked 27 November 2026 in Chrome with Playwright. The approved Meetvoy logo and theme were retained.
+
+- `qa-plan-journeys.mjs`: One Buddy account accepted an invitation, joined a suggestion, hit its second-join limit on another suggestion, created a plan, hit its one-host limit, checked in, used the live Home card, completed feedback, reached a mutual Yaar Moment, and selected its Buddy Circle. The same demo preview showed Close Buddy's multiple Circle choices and creation. No browser page errors.
+- `qa-plan-branches.mjs`: Passed an invitation, created a Circle plan from a suggestion, checked simulated Circle responders, rescheduled, cancelled, tested a no-show and confirmed the absent person was excluded from meet-again choices. An unsafe meetup did not trigger a Yaar Moment. No browser page errors.
+- `qa-dashboard-refinement.mjs`: Checked horizontal swipe and upward card gesture, community join and plan prefill, the two Plans views, Circle form rules and all-member invitations, group chat messages, emoji, reply and unread badge. `qa-plan-journeys.mjs` also checked the movie idea's prefilled category, subcategory and name after a mutual coffee connection. No browser page errors.
+- Refined screenshots: `qa-refined-home.png`, `qa-refined-community-idea.png`, `qa-refined-chat.png`, `qa-refined-circle-form.png`, `qa-refined-circle-detail.png`, `qa-refined-home-with-plan.png`, `qa-refined-pixel-home.png`, `qa-refined-pixel-chat-keyboard.png`, `qa-plan-movie-idea.png`, and `qa-plan-movie-idea-prefill.png`.
+- Screenshots: `qa-plan-persona-switcher.png`, `qa-plan-buddy-home.png`, `qa-plan-guest-gate.png`, `qa-plan-created-home.png`, `qa-plan-live-home.png`, `qa-plan-after.png`, `qa-plan-yaar.png`, `qa-plan-buddy-circle.png`, and `qa-plan-close-buddy-circle.png`.
+- `npm.cmd run build` passed TypeScript, Vite and the 28-file protected runtime check. `qa-auth.mjs` passed after the plan changes. The local preview returned HTTP 200.
+
+Selected Social Itinerary direction: the Home live card opens on tap, highlights full date/time and has no journey timeline. Home swipe cards fill the content width and open on tap; the duplicate actions, See all links and Home chat control are gone. Plan detail has an open layout with a highlighted date/time and Group chat inside the plan. The bottom navigation has a plus-only Create action. Updated screenshots are `qa-plan-live-home.png`, `qa-plan-live-detail.png`, `qa-selected-detail.png`, `qa-selected-home-with-plan.png`, and `qa-selected-pixel-home.png`. The latest Playwright dashboard, journey and branch checks passed with no browser page errors; the final build and runtime check passed. See `design-qa.md` for the visual comparison.
+
+These are interaction and visual checks of a local prototype. The demo uses simulated services and browser local storage, so it is not a live multi-user or production backend.
+
+## Approved plan detail follow-up
+
+The product owner selected image number one in `docs/design/plan-detail-concepts/01-editorial-plan.png`. The plan detail now uses that subtle editorial layout: clear activity and subcategory, a recognizable Padel image, distinct date and time, venue and note, one tappable member list, a floating plan-only chat button, and a fixed action dock. Member rows open fictional profile sheets. Hosts can change the scheduled time; attendees can suggest a time in plan chat. Dropping a plan requires confirmation. The plan-created screen now celebrates with an animated check and party poppers, with reduced-motion support.
+
+`qa-editorial-detail.mjs`, `qa-attendee-time-suggestion.mjs`, `qa-dashboard-refinement.mjs`, `qa-plan-journeys.mjs`, and `qa-plan-branches.mjs` passed after this follow-up, with no browser page errors. `npm.cmd run build` passed again. Final visual captures are `qa-editorial-detail.png`, `qa-editorial-pixel.png`, `qa-editorial-profile.png`, `qa-editorial-time-change.png`, and `qa-plan-created.png`. See `design-qa.md` for the source comparison and resolved findings.
+
+## Create Plan and Yaar Moment correction
+
+The form and Yaar Moment were still using their older visual treatment, even though plan detail and the creation confirmation had changed. They now use a conversational Create Plan composition with a live preview and direct activity choices, and a mutual-connection screen with the right member portraits, movement, privacy context, and Circle choices tailored to Buddy or Close Buddy. A person already in a Circle is recognized there. The external prototype panel has a Yaar preview shortcut and a confirmed Reset demo plans action to make these states easy to revisit without changing the normal app journey.
+
+`qa-create-yaar-discovery.mjs` checked both shortcuts, reset, Create Plan title behavior, the animated Yaar pair and reduced-motion preference. `qa-plan-journeys.mjs` exercised the full create-to-meet-to-Yaar-to-Circle path and the second mutual connection case. `qa-plan-branches.mjs` checked the alternative and safety branches. All passed with no browser page errors. The final TypeScript/Vite build and protected runtime check passed. Review captures: `qa-plan-create-top-direct.png`, `qa-plan-created.png`, `qa-yaar-buddy-direct.png`, and `qa-yaar-close-buddy-direct.png`.

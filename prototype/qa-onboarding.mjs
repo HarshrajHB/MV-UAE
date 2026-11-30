@@ -1,0 +1,25 @@
+import { chromium } from '@playwright/test';
+
+const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'});
+const page=await browser.newPage({viewport:{width:1400,height:1200},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',error=>errors.push(error.message));
+const screen=page.getByTestId('device-screen');
+await page.goto('http://127.0.0.1:4173/');
+await page.getByRole('button',{name:'Create an account'}).click();
+await screen.screenshot({path:'qa-register.png'});
+await page.getByLabel('Mobile number').fill('50 987 6542');
+await page.getByRole('button',{name:'Send code'}).click();
+await page.getByLabel('Verification code').fill('482719');
+await page.getByRole('button',{name:'Continue',exact:true}).click();
+await page.getByRole('checkbox',{name:/I agree to the Terms/}).click();
+await page.getByRole('button',{name:'Agree and continue'}).click();
+await screen.screenshot({path:'qa-onboarding-story.png'});
+for(let i=0;i<3;i++)await page.getByRole('button',{name:'Next',exact:true}).click();
+await page.getByRole('button',{name:'Go to my dashboard'}).click();
+await page.getByText('Guest member').waitFor();
+await page.getByRole('button',{name:'Start verification'}).click();
+await page.getByRole('heading',{name:"First, let's confirm it's you."}).waitFor();
+await screen.screenshot({path:'qa-onboarding-setup-intro.png'});
+if(errors.length)throw new Error(errors.join('; '));
+console.log('Short onboarding path passed');
+await browser.close();

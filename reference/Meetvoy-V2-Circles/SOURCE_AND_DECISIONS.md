@@ -1,0 +1,25 @@
+# Source trace and decisions — review before implementation
+
+Source files are included unchanged. The current Antigravity app has not been inspected in this chat and must be inspected before integration. Screens are design illustrations, not captures of the working app. No existing application source is included or modified. The previous Circle review and multi-step Plan creation references are superseded where they conflict with the single-page approach and living feed. The actual current Antigravity design is the continuity authority. Dates, names, distances and venues are sample data.
+
+| Area | Source / agreed requirement | Prototype interpretation and open decision |
+|---|---|---|
+| Social listing | SP Notes, Social: created/joined circles & communities; searchable items not necessarily tabs | Social overview + searchable directories; existing community handoff only. No new navigation architecture. |
+| Circle creation | SP Notes, Create Circle: name, subtext, image, add users | Single page, existing UI components; membership voluntary, field requiredness/limits to confirm. |
+| Circle interaction | Latest approved conversation: feed, floating chat right, direct card tap, no Chat/Plans/About tabs | Mandatory new architecture; other styling recommendations adaptable to actual design. |
+| Yaar moment | SP Notes, Plan completed; F-025, F-074; PDF printed pp24–26 | Private per-person choice; show mutual only; generic pending and later notification. Notes ask blurred pending avatar; F-074 only mutual visible; no identifiable blurred pending avatar by default pending explicit decision. Match-confirmation celebration not the same as a mutual relationship. |
+| Named groups | F-076 and PDF p26: circles grow automatically from mutual meet-again; SP Notes: named user-created groups | Auto individual Yaar connection, named circle created by member or invited; existing relationships preserved. |
+| Circle size & subscription | F-076: 4–8, Buddy 1 / Close Buddy unlimited; SP Notes teaser circle of 20, subscription to be defined | Preserve current config, unresolved final entitlements; small demo group fixture not final business policy. |
+| Chat and safety | F-031 group only, F-040 report/block, F-043 screening; SP Notes WhatsApp-like group chat, poll and plan | Floating chat, no private DMs, reuse current moderation and safety. No actual WhatsApp integration. |
+| Poll conversion | SP Notes: result Create Plan, users who accepted default I'm in | Distinguish preference vote vs explicit unchanged attendance commitment. Preselect interested members; explicit attendance consent may carry over, never infer from preference vote. Ties, closing time and vote options proposed. |
+| Direct circle plan joining/add | SP Notes: circle members join directly, creator add from My Plans without invitation flow | Direct join; add pending record, notify, consent required for confirmed attendance. Capacity and eligibility validated. No redundant invite flow. |
+| Common Plan Engine | SP Notes: single Create Plan option, fields change with selection; latest user: all fields on one screen | One page with circle/poll context, retain existing required field inventory. Illustrative expense/duration/preferences only if supported by current app. If current wizard remains, flag rather than changing existing version without approval. |
+| Existing plan vs suggestion | SP Notes, Plans; user discussion | Actual plan Join, system suggestion Create with prefill. No invented commitments. |
+| Standing plan & free tonight | F-075–076; PDF pp26–27 | Explicit opt-in, existing plan engine; 24h & 2h reminders, lapse nudge after two misses. Spontaneous replies are interest. |
+| Review and private note | F-036–039, F-077; PDF pp24–25; SP Notes Yaars & completion | Individual review, public only two yeses; 14-day expiry from PDF subject to current config; creator-only private notes; points actual config not fixed sample. |
+| Exit / unlike / management | SP Notes Social: exit circle, unlike, profile, review edit, private note; PDF p26 says leaving silent | Context menu. Admin transfer, dissolution, join/add role and unlike effect on shared membership to define; safe default no silent destructive cascades. |
+| Communities/events | SP Notes: add to another group, common event snippets, possibility add event from community chat | Existing links/invitation handoff only. Do not build/modify community or event module. |
+| Guest | Revised conversation | Existing guest dashboard unchanged; no private group information; activation gate returns to intent after eligibility. |
+| Source discrepancy handling | User instruction to retain current version and exercise independent design judgment | Record existing architecture, preflight and regression evidence. Flag conflicting requirements rather than overriding approved modules. |
+
+Safety and privacy choices are conservative proposals where not settled; keep configurable and explicitly flag decisions for product owner. Use production authentication/data permissions when building the real app, but this prototype uses synthetic data only. No live KYC or other external service requested.

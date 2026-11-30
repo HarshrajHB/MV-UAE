@@ -1,0 +1,24 @@
+import { chromium } from '@playwright/test';
+const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'});
+const page=await browser.newPage({viewport:{width:1400,height:1200},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:4173/');
+await page.evaluate(()=>{
+  localStorage.setItem('meetvoy-members',JSON.stringify(['509988776','509988775']));
+  localStorage.setItem('meetvoy-onboarding-509988776',JSON.stringify({name:'Aisha',categories:['Food & Drinks'],slots:['AM5','AM6'],area:'JLT',pledges:['I’m here for friendship','I won’t sell, recruit or ask for money','I’ll turn up or cancel 12 hours ahead','I’ll be respectful and report anything unsafe'],consent:false,verified:true,step:9}));
+  localStorage.setItem('meetvoy-onboarding-509988775',JSON.stringify({step:11,categories:['Shopping'],consent:false}));
+});
+await page.getByRole('button',{name:'I already have an account'}).click();
+await page.getByLabel('Mobile number').fill('50 998 8775');await page.getByRole('button',{name:'Send code'}).click();
+await page.getByLabel('Verification code').fill('482719');await page.getByRole('button',{name:'Continue',exact:true}).click();
+await page.getByText('Guest member').waitFor();console.log('returning guest reached dashboard directly');
+await page.goto('http://127.0.0.1:4173/');
+await page.getByRole('button',{name:'I already have an account'}).click();
+await page.getByLabel('Mobile number').fill('50 998 8776');await page.getByRole('button',{name:'Send code'}).click();
+await page.getByLabel('Verification code').fill('482719');await page.getByRole('button',{name:'Continue',exact:true}).click();
+await page.getByText('Buddy member').waitFor();await page.waitForTimeout(350);await page.getByTestId('device-screen').screenshot({path:'qa-buddy-dashboard.png'});
+console.log('buddy visible',await page.getByText('Buddy member').count());
+await page.goto('http://127.0.0.1:4173/?tier=close-buddy');
+await page.getByRole('button',{name:'I already have an account'}).click();await page.getByLabel('Mobile number').fill('50 998 8776');await page.getByRole('button',{name:'Send code'}).click();await page.getByLabel('Verification code').fill('482719');await page.getByRole('button',{name:'Continue',exact:true}).click();
+await page.getByText('Close Buddy member').waitFor();await page.waitForTimeout(350);await page.getByTestId('device-screen').screenshot({path:'qa-close-buddy-dashboard.png'});
+console.log('close buddy visible',await page.getByText('Close Buddy member').count(),'errors',errors);
+await browser.close();

@@ -1,0 +1,24 @@
+import { chromium } from '@playwright/test';
+
+const browser = await chromium.launch({ headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' });
+const page = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+await page.goto('http://127.0.0.1:4173/');
+await page.getByRole('button', { name: 'Create an account' }).click();
+await page.getByLabel('Mobile number').fill('50 222 3345');
+await page.getByRole('button', { name: 'Send code' }).click();
+await page.getByLabel('Verification code').fill('482719');
+await page.getByRole('button', { name: 'Continue', exact: true }).click();
+await page.getByRole('checkbox', { name: /I agree to the Terms/ }).click();
+await page.getByRole('button', { name: 'Agree and continue' }).click();
+await page.locator('header').getByRole('button', { name: 'Skip' }).click();
+await page.getByText('Guest member').waitFor();
+await page.getByRole('button', { name: 'Start verification' }).click();
+await page.getByRole('heading', { name: "First, let's confirm it's you." }).waitFor();
+await page.locator('header').getByRole('button', { name: 'Back' }).click();
+await page.getByText('Guest member').waitFor();
+if (await page.getByRole('heading', { name: 'Good company is coming your way.' }).count()) throw new Error('Removed waitlist screen appeared');
+if (errors.length) throw new Error(errors.join('; '));
+console.log('Teaser skip and setup return passed');
+await browser.close();

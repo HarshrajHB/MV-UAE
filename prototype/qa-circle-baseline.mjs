@@ -1,0 +1,26 @@
+import { chromium } from '@playwright/test';
+const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'});
+const page=await browser.newPage({viewport:{width:1400,height:1200},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:4173/');
+await page.evaluate(()=>{
+  localStorage.setItem('meetvoy-members',JSON.stringify(['509944331']));
+  localStorage.setItem('meetvoy-onboarding-509944331',JSON.stringify({name:'Aisha',categories:['Food & Drinks'],slots:['AM5','PM6'],area:'JLT',pledges:['I’m here for friendship','I won’t sell, recruit or ask for money','I’ll turn up or cancel 12 hours ahead','I’ll be respectful and report anything unsafe'],consent:true,verified:true}));
+});
+await page.getByRole('button',{name:'I already have an account'}).click();
+await page.getByLabel('Mobile number').fill('50 994 4331');
+await page.getByRole('button',{name:'Send code'}).click();
+await page.getByLabel('Verification code').fill('482719');
+await page.getByRole('button',{name:'Continue',exact:true}).click();
+const screen=page.getByTestId('device-screen');
+await page.getByText('Buddy member').waitFor();
+await screen.screenshot({path:'qa-circle-before-home.png'});
+await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Social'}).click();
+await page.getByRole('heading',{name:'Your Circles'}).waitFor();
+await screen.screenshot({path:'qa-circle-before-social.png'});
+await page.getByRole('group',{name:'Member type'}).getByRole('button',{name:'Guest'}).click();
+await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Social'}).click();
+await screen.screenshot({path:'qa-circle-before-guest.png'});
+if(errors.length)throw new Error(errors.join('; '));
+console.log('circle baseline captured; browser errors',errors);
+await browser.close();

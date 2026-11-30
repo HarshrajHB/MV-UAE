@@ -1,0 +1,35 @@
+import { chromium } from '@playwright/test';
+
+const browser=await chromium.launch({headless:true,executablePath:'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'});
+const page=await browser.newPage({viewport:{width:1400,height:1200}});
+const errors=[];page.on('pageerror',error=>errors.push(error.message));
+const phone='506662345';
+await page.goto('http://127.0.0.1:4173/');
+await page.evaluate(phone=>{
+  const date=new Date();date.setDate(date.getDate()+1);
+  localStorage.setItem('meetvoy-members',JSON.stringify([phone]));
+  localStorage.setItem(`meetvoy-onboarding-${phone}`,JSON.stringify({name:'Aisha',categories:['Food & Drinks'],slots:['AM5','PM6'],area:'JLT',pledges:['I’m here for friendship','I won’t sell, recruit or ask for money','I’ll turn up or cancel 12 hours ahead','I’ll be respectful and report anything unsafe'],consent:true,verified:true}));
+  localStorage.setItem(`meetvoy-plans-${phone}`,JSON.stringify([{id:'joined-coffee',origin:'invitation',status:'scheduled',title:'Coffee with Maya',activity:'Food & Drinks',subcategory:'Coffee',date:date.toISOString().slice(0,10),time:'18:30',venue:'JLT Coffee House, Dubai',capacity:4,people:['Maya','Priya','You'],joined:true,joinedAt:new Date().toISOString(),audience:'Open to members',note:'A relaxed catch-up.',womenOnly:false}]));
+},phone);
+await page.getByRole('button',{name:'I already have an account'}).click();
+await page.getByLabel('Mobile number').fill('50 666 2345');
+await page.getByRole('button',{name:'Send code'}).click();
+await page.getByLabel('Verification code').fill('482719');
+await page.getByRole('button',{name:'Continue',exact:true}).click();
+await page.getByRole('button',{name:/Open Coffee with Maya plan/}).click();
+const original=await page.locator('.plan-detail-schedule').textContent();
+await page.getByRole('button',{name:"Can't make it"}).click();
+await page.getByLabel('Group messages').waitFor();
+if(await page.getByLabel('Message group').inputValue()!=="I can't make this time. Could we find another time or place?")throw new Error('Attendee coordination message was not prepared');
+if(await page.getByRole('button',{name:/Need to change the plan/}).count())throw new Error('Attendee received plan editing controls');
+if(await page.getByLabel('New date').count())throw new Error('Attendee can edit the plan date');
+await page.getByRole('button',{name:'Send message'}).click();
+await page.getByLabel('Group messages').getByText(/I can't make this time/).waitFor();
+if(await page.locator('.plan-detail-schedule').textContent()!==original)throw new Error('An attendee changed the scheduled plan time');
+await page.getByRole('button',{name:'Done'}).click();
+await page.getByRole('button',{name:'Drop plan'}).click();
+await page.getByText("You'll leave this plan").waitFor();
+await page.getByRole('button',{name:'Keep plan'}).click();
+if(errors.length)throw new Error(`Browser errors: ${errors.join('; ')}`);
+console.log('attendee chat coordination passed; browser errors',errors);
+await browser.close();
