@@ -2361,39 +2361,48 @@
 }
 
 .plan-guest-preview {
+    display: grid;
+    gap: 8px;
     border: 1px solid #e8d9d7;
-    border-radius: 15px;
+    border-radius: 18px;
     background: #fff;
-    padding: 17px;
-    color: #3b091d
+    padding: 20px;
+    color: #3b091d;
+    box-shadow: 0 6px 18px rgba(59, 9, 29, 0.04)
 }
 
 .plan-guest-preview>svg {
-    width: 25px;
-    height: 25px;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: 12px;
+    background: #f2e4ea;
     color: #a51a4d;
-    margin-bottom: 8px
+    margin-bottom: 4px
 }
 
 .plan-guest-preview strong {
     display: block;
-    font-size: 13px
+    font: 700 17px/1.2 Blinker, Jakarta, Arial, sans-serif;
+    color: #3b091d
 }
 
 .plan-guest-preview p {
-    font-size: 11px;
-    line-height: 1.45;
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 1.5;
     color: #795661
 }
 
 .plan-guest-preview button {
-    min-height: 41px;
+    min-height: 44px;
     width: 100%;
     border: 0;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #3b091d;
     color: #fff;
-    font: 700 11px Jakarta, Arial, sans-serif
+    font: 700 12px Jakarta, Arial, sans-serif;
+    cursor: pointer
 }
 
 .plan-page {
@@ -5844,3 +5853,21 @@
     min-height: 96px;
     padding: 11px 10px
 }
+
+/* Sunday weekly availability widget & Set your preferences card */
+.dash-sunday-widget{margin:0 0 18px;padding:14px;border:1px solid #dfcad1;border-radius:16px;background:#fff}
+.dash-sunday-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:10px}
+.dash-sunday-head svg{width:18px;height:18px;flex:none;color:#a51a4d;margin-top:2px}
+.dash-sunday-head strong{display:block;font:700 14px/1.2 Blinker,Jakarta,sans-serif;color:#3b091d}
+.dash-sunday-head small{display:block;margin-top:2px;font:400 10px/1.35 Jakarta,Arial,sans-serif;color:#795661}
+.dash-sunday-matrix{margin:0 0 11px}
+.dash-sunday-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dash-sunday-save,.dash-sunday-skip{min-height:36px;padding:7px 10px;border-radius:10px;font:700 11px Jakarta,Arial,sans-serif;cursor:pointer}
+.dash-sunday-save{border:0;background:#3b091d;color:#fff}
+.dash-sunday-skip{border:1px solid #dfcad1;background:#faf7f3;color:#795661}
+.plan-pref-card{margin:0 0 12px;padding:13px 14px;border:1px solid #dfcad1;border-radius:15px;background:#f2e4ea;color:#3b091d}
+.plan-pref-card.community{background:#fff;border-color:#e8d9d7}
+.plan-pref-card strong{display:block;font:700 15px/1.2 Blinker,Jakarta,sans-serif}
+.plan-pref-card p{margin:4px 0 10px;font:400 11px/1.4 Jakarta,Arial,sans-serif;color:#795661}
+.plan-pref-card button{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:6px 12px;border:0;border-radius:999px;background:#3b091d;color:#fff;font:700 11px Jakarta,Arial,sans-serif;cursor:pointer}
+.plan-pref-card button svg{width:14px;height:14px}

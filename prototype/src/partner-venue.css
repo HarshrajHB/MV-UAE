@@ -1,0 +1,240 @@
+.pv-shell{color:#3b091d;font-family:Jakarta,Arial,sans-serif;padding-bottom:175px}
+.pv-shell *{box-sizing:border-box}
+.pv-sticky-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin:0 -22px 16px;padding:6px 22px;background:#faf7f3ee;backdrop-filter:blur(8px)}
+.pv-sticky-header strong{font:700 13px Jakarta,Arial,sans-serif;color:#3b091d}
+.pv-venue-header small{display:block;font:400 10px Jakarta,Arial,sans-serif;color:#795661}
+.pv-back-btn{display:grid;place-items:center;width:36px;height:36px;border:1px solid #e8d9d7;border-radius:50%;background:#fff;color:#3b091d;font-size:21px;cursor:pointer}
+.pv-step-count{font:700 11px Jakarta,Arial,sans-serif;color:#a51a4d;min-width:32px;text-align:right}
+.pv-badge-pill{padding:4px 8px;border-radius:999px;background:#f2e4ea;color:#a51a4d;font:700 9px Jakarta,Arial,sans-serif;letter-spacing:.08em}
+.pv-live-pill{padding:4px 9px;border-radius:999px;background:#a51a4d;color:#fff;font:700 10px Jakarta,Arial,sans-serif}
+.pv-bell-btn{position:relative;display:grid;place-items:center;width:36px;height:36px;border:1px solid #e8d9d7;border-radius:50%;background:#fff;color:#a51a4d}
+.pv-bell-btn i{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#a51a4d}
+.pv-progress-bar{height:4px;border-radius:999px;background:#eadfe1;margin:-4px 0 16px;overflow:hidden}
+.pv-progress-bar>div{height:100%;background:#a51a4d;transition:width .25s ease}
+.pv-intro{margin:0 0 18px}
+.pv-eyebrow{margin:0 0 6px;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif;letter-spacing:.1em}
+.pv-intro h1,.pv-status-panel h1,.pv-success-panel h1{margin:0 0 7px;font:700 28px/1.08 Blinker,Jakarta,sans-serif;color:#3b091d}
+.pv-intro p,.pv-status-panel p,.pv-success-panel p{margin:0;color:#795661;font:400 12px/1.45 Jakarta,Arial,sans-serif}
+.pv-muted{color:#795661;font:400 11px/1.45 Jakarta,Arial,sans-serif}
+.pv-subtle-note{display:flex;align-items:flex-start;gap:7px;margin:12px 0;color:#795661;font:400 11px/1.45 Jakarta,Arial,sans-serif}
+.pv-subtle-note svg{width:15px;height:15px;flex:none;color:#a51a4d;margin-top:1px}
+.pv-green-text{color:#2c6b4f!important}
+.pv-danger-text{color:#a52346!important}
+
+.pv-card,.pv-kv-card,.pv-pos-panel{margin:0 0 14px;padding:14px;border:1px solid #e8d9d7;border-radius:16px;background:#fff}
+.pv-card h2{margin:6px 0 4px;font:700 20px/1.15 Blinker,Jakarta,sans-serif}
+.pv-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.pv-kv-list,.pv-kv-card{display:grid;gap:9px}
+.pv-kv-list>div,.pv-kv-card>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11px;border-bottom:1px solid #f4ecea;padding-bottom:7px}
+.pv-kv-list>div:last-child,.pv-kv-card>div:last-child{border-bottom:0;padding-bottom:0}
+.pv-kv-list span,.pv-kv-card span{color:#795661}
+.pv-kv-list strong,.pv-kv-card strong{text-align:right;color:#3b091d}
+
+.pv-status-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#f2e4ea;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif}
+.pv-status-chip.active,.pv-status-chip.approved{background:#e1eee6;color:#2c6b4f}
+.pv-status-chip.rejected{background:#fde9ee;color:#a52346}
+
+.pv-benefit-list{display:grid;gap:9px;margin:0 0 16px}
+.pv-benefit-list>div{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #e8d9d7;border-radius:13px;background:#fff;font:600 12px/1.35 Jakarta,Arial,sans-serif}
+.pv-benefit-list svg{width:18px;height:18px;flex:none;color:#a51a4d}
+.pv-steps-list{margin:6px 0 0;padding-left:18px;display:grid;gap:5px;font:600 12px Jakarta,Arial,sans-serif}
+.pv-verified-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:6px 11px;border-radius:999px;background:#e1eee6;color:#2c6b4f;font:700 11px Jakarta,Arial,sans-serif}
+
+.pv-form{display:grid;gap:12px;margin-bottom:14px}
+.pv-field,.pv-label{display:grid;gap:6px;font:700 11px Jakarta,Arial,sans-serif;color:#3b091d}
+.pv-field input,.pv-field textarea,.pv-field select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfcad1;border-radius:12px;background:#fff;color:#3b091d;font:500 12px Jakarta,Arial,sans-serif}
+.pv-field textarea{min-height:80px}
+.pv-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pv-upload-summary{display:grid;gap:4px;padding:11px 12px;border-radius:12px;background:#f2e4ea;font-size:11px}
+
+.pv-map-box{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #dfcad1;border-radius:14px;background:#f8eef2;margin-bottom:12px}
+.pv-map-box svg{width:20px;height:20px;color:#a51a4d;flex:none}
+.pv-map-box>div{flex:1;display:grid;gap:2px}
+.pv-map-box strong{font-size:12px}
+.pv-map-box small{font-size:10px;color:#795661}
+.pv-map-box button{border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#a51a4d;padding:6px 10px;font:700 10px Jakarta,Arial,sans-serif}
+
+.pv-doc-card{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:12px;border:1px solid #e8d9d7;border-radius:14px;background:#fff}
+.pv-doc-card strong{display:block;font-size:12px}
+.pv-doc-card small{display:block;margin-top:2px;font-size:10px;color:#795661}
+.pv-doc-actions{display:flex;align-items:center;gap:8px}
+.pv-doc-actions button{border:0;background:none;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif}
+
+.pv-chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pv-chip-row button{min-height:36px;padding:7px 11px;border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#795661;font:700 10px Jakarta,Arial,sans-serif;cursor:pointer}
+.pv-chip-row button.active{border-color:#a51a4d;background:#a51a4d;color:#fff}
+
+.pv-sim-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.pv-sim-row small{font-size:10px;color:#795661;width:100%}
+.pv-sim-row button{padding:6px 10px;border:1px solid #dfcad1;border-radius:8px;background:#f2e4ea;color:#3b091d;font:700 10px Jakarta,Arial,sans-serif}
+
+.pv-checkbox{display:flex;align-items:flex-start;gap:10px;margin:14px 0;padding:12px;border:1px solid #e8d9d7;border-radius:13px;background:#fff;font:600 12px/1.4 Jakarta,Arial,sans-serif}
+.pv-checkbox input{width:18px;height:18px;accent-color:#a51a4d;margin-top:2px}
+.pv-terms-box{padding:12px;border-radius:12px;background:#f2e4ea;font:400 11px/1.45 Jakarta,Arial,sans-serif;margin:8px 0}
+.pv-text-link{border:0;background:none;color:#a51a4d;font:700 11px Jakarta,Arial,sans-serif;padding:4px 0}
+
+.pv-review-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;padding:12px 13px;border:1px solid #e8d9d7;border-radius:14px;background:#fff}
+.pv-review-row strong{display:block;font-size:12px}
+.pv-review-row small{display:block;margin-top:2px;font-size:10px;color:#795661}
+.pv-review-row button{border:1px solid #dfcad1;border-radius:999px;background:#f2e4ea;color:#a51a4d;padding:6px 11px;font:700 10px Jakarta,Arial,sans-serif}
+
+.pv-timeline{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:10px}
+.pv-timeline li{position:relative;padding:10px 12px 10px 32px;border:1px solid #e8d9d7;border-radius:12px;background:#fff;font:600 12px Jakarta,Arial,sans-serif;color:#795661}
+.pv-timeline li::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#dfcad1}
+.pv-timeline li.done{color:#3b091d;border-color:#c9dfd1}
+.pv-timeline li.done::before{background:#2c6b4f}
+.pv-timeline li.current{color:#a51a4d;border-color:#a51a4d;background:#fdf7f9}
+.pv-timeline li.current::before{background:#a51a4d}
+
+.pv-success-panel,.pv-status-panel{text-align:center}
+.pv-success-panel .pv-kv-card,.pv-status-panel .pv-kv-card,.pv-success-panel .pv-benefit-list,.pv-status-panel .pv-timeline{text-align:left}
+.pv-success-icon,.pv-pending-icon{display:grid;place-items:center;width:62px;height:62px;margin:8px auto 14px;border-radius:20px;background:#e1eee6;color:#2c6b4f}
+.pv-pending-icon{background:#f2e4ea;color:#a51a4d}
+.pv-success-icon svg,.pv-pending-icon svg{width:30px;height:30px}
+.pv-saved-callout{margin:10px 0;padding:10px 12px;border-radius:12px;background:#e1eee6;color:#2c6b4f;font:700 13px Jakarta,Arial,sans-serif}
+
+.pv-profile-switcher{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:0 0 16px;border-radius:14px;background:#f0e9df}
+.pv-profile-switcher button{min-height:36px;border:0;border-radius:11px;background:transparent;color:#795661;font:700 11px Jakarta,Arial,sans-serif;cursor:pointer}
+.pv-profile-switcher button.active{background:#3b091d;color:#fff}
+
+.pv-counter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.pv-counter-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pv-counter{padding:11px 10px;border:1px solid #e8d9d7;border-radius:14px;background:#fff}
+.pv-counter span{display:block;font:600 9px/1.25 Jakarta,Arial,sans-serif;color:#795661}
+.pv-counter strong{display:block;margin-top:4px;font:700 20px/1 Blinker,Jakarta,sans-serif;color:#3b091d}
+
+.pv-section{margin:18px 0}
+.pv-section h2{margin:0 0 10px;font:700 18px Blinker,Jakarta,sans-serif}
+.pv-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.pv-section-head h2{margin:0}
+.pv-section-head>button{border:0;background:none;color:#a51a4d;font:700 11px Jakarta,Arial,sans-serif}
+.pv-pill-action{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif}
+
+.pv-bill-card{display:grid;gap:6px;width:100%;margin:0 0 10px;padding:13px;border:1px solid #e8d9d7;border-radius:15px;background:#fff;text-align:left}
+.pv-bill-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pv-bill-card p{margin:0;font:500 11px Jakarta,Arial,sans-serif;color:#795661}
+.pv-menu-list{display:grid;gap:8px}
+.pv-menu-list>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 13px;border:1px solid #e8d9d7;border-radius:14px;background:#fff;color:#3b091d;text-align:left}
+.pv-menu-list strong{display:block;font-size:12px}
+.pv-menu-list small{display:block;margin-top:2px;font-size:10px;color:#795661}
+
+.pv-staff-card{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 8px;padding:11px 12px;border:1px solid #e8d9d7;border-radius:14px;background:#fff;text-align:left}
+.pv-staff-card>span:nth-child(2){flex:1;display:grid;gap:2px}
+.pv-staff-card strong{font-size:12px}
+.pv-staff-card small{font-size:10px;color:#795661}
+.pv-icon-tile{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#f2e4ea;color:#a51a4d}
+
+.pv-search{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding:8px 12px;border:1px solid #dfcad1;border-radius:13px;background:#fff;color:#a51a4d}
+.pv-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:#3b091d;font:500 12px Jakarta,Arial,sans-serif}
+.pv-filter-inline{margin:0 0 12px}
+.pv-filter-inline label{display:flex;align-items:center;gap:8px;font:700 11px Jakarta,Arial,sans-serif}
+.pv-filter-inline select{flex:1;min-height:36px;padding:6px 10px;border:1px solid #dfcad1;border-radius:10px;background:#fff;font:500 11px Jakarta,Arial,sans-serif}
+
+.pv-list{display:grid;gap:10px}
+.pv-venue-card{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:1px solid #e8d9d7;border-radius:16px;background:#fff;color:#3b091d;text-align:left;cursor:pointer}
+.pv-venue-thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#f2e4ea}
+.pv-venue-copy{flex:1;min-width:0;display:grid;gap:3px}
+.pv-venue-badges{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pv-venue-copy strong{font:700 16px/1.15 Blinker,Jakarta,sans-serif}
+.pv-venue-copy small{font:500 10px Jakarta,Arial,sans-serif;color:#795661}
+.pv-offer-tag{font:600 10px Jakarta,Arial,sans-serif;color:#a51a4d;font-style:normal}
+.pv-hero-banner{position:relative;margin:0 0 14px;border-radius:16px;overflow:hidden;height:145px;background:#3b091d}
+.pv-hero-banner img{width:100%;height:100%;object-fit:cover}
+.pv-hero-banner .pv-status-chip{position:absolute;bottom:10px;left:10px}
+
+.pv-discount-box{margin:14px 0;padding:14px;border-radius:15px;background:#f2e4ea;display:grid;gap:7px}
+.pv-discount-box>div{display:flex;align-items:center;justify-content:space-between;font:500 12px Jakarta,Arial,sans-serif}
+.pv-discount-box>div.total{padding-top:8px;border-top:1px solid #dfcad1;font:700 15px Blinker,Jakarta,sans-serif}
+.pv-pos-panel{background:#f8f5f0;border-color:#dfd5c9}
+.pv-pos-row{display:flex;align-items:center;justify-content:space-between;font:600 12px Jakarta,Arial,sans-serif;margin:4px 0}
+.pv-pos-row.total{padding-top:8px;border-top:1px solid #e8d9d7;font:700 15px Blinker,Jakarta,sans-serif}
+.pv-sim-gateway{display:grid;gap:8px;margin-top:14px;padding:13px;border:1px dashed #a51a4d;border-radius:14px;background:#fdf7f9}
+
+.pv-primary-btn,.pv-outline-btn,.pv-soft-btn,.pv-danger-outline-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:10px 14px;border-radius:12px;font:700 12px Jakarta,Arial,sans-serif;cursor:pointer}
+.pv-primary-btn{border:0;background:#3b091d;color:#fff}
+.pv-primary-btn:disabled{opacity:.45}
+.pv-outline-btn{border:1px solid #dfcad1;background:#fff;color:#3b091d}
+.pv-soft-btn{border:0;background:#f2e4ea;color:#3b091d}
+.pv-danger-outline-btn{border:1px solid #e7b9c6;background:#fff;color:#a52346}
+.pv-action-stack{display:grid;gap:8px;margin:12px 0}
+.pv-empty{padding:14px;border:1px dashed #d9c4cc;border-radius:13px;color:#795661;font:400 11px/1.45 Jakarta,Arial,sans-serif}
+.pv-error{margin:6px 0;padding:10px 12px;border-radius:11px;background:#fde9ee;color:#a52346;font:600 11px/1.4 Jakarta,Arial,sans-serif}
+.pv-notice-banner{display:flex;align-items:center;gap:7px;margin:8px 0;padding:10px 12px;border-radius:11px;background:#e1eee6;color:#2c6b4f;font:600 11px/1.4 Jakarta,Arial,sans-serif}
+
+.pv-dock{position:absolute;z-index:12;left:0;right:0;bottom:calc(var(--device-safe-area-bottom,34px) + 59px);display:grid;gap:8px;padding:10px 22px;border-top:1px solid #eadfe1;background:#faf7f3}
+.pv-dock-pair{grid-template-columns:1fr 1fr}
+.pv-bottom-nav{position:absolute;z-index:13;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(59px + var(--device-safe-area-bottom,34px));padding-bottom:var(--device-safe-area-bottom,34px);border-top:1px solid #eadfe1;background:#fff}
+.pv-bottom-nav.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pv-bottom-nav button{display:grid;place-items:center;align-content:center;gap:3px;border:0;background:transparent;color:#795661;font:600 9px/1 Jakarta,Arial,sans-serif;cursor:pointer}
+.pv-bottom-nav button.active{color:#a51a4d;font-weight:700}
+.pv-bottom-nav svg{width:18px;height:18px}
+.pv-sheet{display:grid;gap:10px;padding-bottom:16px}
+
+/* Member Home & Create Plan Partner Venue integration */
+.dash-pv-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px}
+.dash-pv-card{flex:none;width:196px;padding:11px;border:1px solid #e8d9d7;border-radius:15px;background:#fff;text-align:left;color:#3b091d;display:grid;gap:4px;cursor:pointer}
+.dash-pv-card img{width:100%;height:78px;border-radius:10px;object-fit:cover;margin-bottom:3px;background:#f2e4ea}
+.dash-pv-card strong{font:700 15px/1.15 Blinker,Jakarta,sans-serif}
+.dash-pv-card small{font:400 10px Jakarta,Arial,sans-serif;color:#795661}
+.dash-pv-card em{font:700 10px Jakarta,Arial,sans-serif;color:#a51a4d;font-style:normal}
+
+.plan-loc-options{display:grid;gap:8px;margin-bottom:10px}
+.plan-loc-opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #dfcad1;border-radius:13px;background:#fff;color:#3b091d;text-align:left;cursor:pointer}
+.plan-loc-opt.selected{border-color:#a51a4d;background:#fdf7f9}
+.plan-loc-opt strong{display:block;font-size:12px}
+.plan-loc-opt small{display:block;margin-top:2px;font-size:10px;color:#795661}
+.plan-pv-selected{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #a51a4d;border-radius:13px;background:#f2e4ea;margin-top:6px}
+.plan-pv-selected strong{display:block;font-size:12px}
+.plan-pv-selected small{display:block;font-size:10px;color:#795661}
+.plan-pv-selected button{border:0;background:none;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif}
+
+.plan-pv-benefits{margin:14px 0;padding:14px;border:1px solid #dfcad1;border-radius:15px;background:#fdf7f9;display:grid;gap:8px}
+.plan-pv-benefits h3{margin:0;font:700 16px Blinker,Jakarta,sans-serif}
+.plan-pv-benefits ul{margin:0;padding-left:18px;display:grid;gap:4px;font:500 11px/1.4 Jakarta,Arial,sans-serif;color:#795661}
+
+.tier-preview-pv{margin-top:8px;padding-top:8px;border-top:1px solid #eadfe1;display:grid;gap:4px}
+.tier-preview-pv>span{font-size:9px;font-weight:700;letter-spacing:.1em;color:#a51a4d}
+.tier-preview-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+
+.pv-unavail-banner{display:grid;gap:8px;padding:11px 12px;border:1px solid #f0c29e;border-radius:12px;background:#fff7ed;color:#8a4b12;font:500 11px/1.45 Jakarta,Arial,sans-serif}
+.pv-unavail-banner p{margin:0}
+.pv-avail-editor{display:grid;gap:10px;margin:10px 0;padding:12px;border:1px solid #e8d9d7;border-radius:13px;background:#faf7f3}
+.pv-action-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-dropdown-wrap{display:grid;gap:8px;margin-top:8px}
+.pv-dropdown-info{display:grid;gap:6px;padding:11px 12px;border:1px solid #dfcad1;border-radius:12px;background:#fdf7f9}
+.pv-dropdown-info strong{display:block;font-size:12px;color:#3b091d}
+.pv-dropdown-info small{display:block;font-size:10px;color:#795661}
+.pv-call-link{justify-self:start;padding:0;border:0;background:none;color:#a51a4d;font:700 11px/1.3 Jakarta,Arial,sans-serif;text-decoration:underline;cursor:pointer}
+.pv-secondary-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #dfcad1;border-radius:10px;background:#fff;color:#3b091d;font:700 11px Jakarta,Arial,sans-serif;cursor:pointer}
+
+.pv-profile-pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:6px 11px;border:1px solid #dfcad1;border-radius:999px;background:#f2e4ea;color:#3b091d;font:700 11px Jakarta,Arial,sans-serif;cursor:pointer;flex:none}
+.pv-profile-pill svg{width:14px;height:14px;color:#a51a4d}
+.pv-booking-card{display:grid;gap:4px;padding:12px 13px;border:1px solid #e8d9d7;border-radius:14px;background:#fff;margin-bottom:8px}
+.pv-booking-card p{margin:0;font:500 11px/1.4 Jakarta,Arial,sans-serif;color:#3b091d}
+.pv-hours-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:1px solid #dfcad1;border-radius:12px;background:#fff;color:#3b091d;font:500 12px Jakarta,Arial,sans-serif;text-align:left;cursor:pointer}
+.pv-hours-trigger em{font-style:normal;font-weight:700;font-size:11px;color:#a51a4d;flex:none}
+.pv-hours-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pv-same-all-btn{padding:5px 10px;border:1px solid #a51a4d;border-radius:999px;background:#fdf7f9;color:#a51a4d;font:700 10px Jakarta,Arial,sans-serif;cursor:pointer}
+.pv-hours-list{display:grid;gap:6px;max-height:310px;overflow-y:auto}
+.pv-hours-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid #e8d9d7;border-radius:11px;background:#fff}
+.pv-hours-row.closed{background:#faf7f3;opacity:.72}
+.pv-hours-day{display:flex;align-items:center;gap:7px;font:600 12px Jakarta,Arial,sans-serif;color:#3b091d;cursor:pointer}
+.pv-hours-day input{width:16px;height:16px;accent-color:#a51a4d}
+.pv-hours-times{display:flex;align-items:center;gap:5px;font:500 10px Jakarta,Arial,sans-serif;color:#795661}
+.pv-hours-times input[type="time"]{padding:4px 6px;border:1px solid #dfcad1;border-radius:8px;background:#faf7f3;color:#3b091d;font:600 11px Jakarta,Arial,sans-serif}
+.pv-hours-closed-label{font:600 11px Jakarta,Arial,sans-serif;color:#795661}
+
+.pv-plan-card{gap:10px}
+.pv-plan-eyebrow{font:700 10px/1.2 Jakarta,Arial,sans-serif;letter-spacing:.08em;color:#a51a4d}
+.pv-plan-card-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pv-plan-card-info{display:grid;gap:4px;min-width:0}
+.pv-plan-card-info strong{font:700 16px/1.2 Blinker,Jakarta,sans-serif;color:#3b091d}
+.pv-plan-card-info p{margin:0;font:400 11px/1.4 Jakarta,Arial,sans-serif;color:#795661}
+.pv-map-pin-btn{flex:none;display:grid;place-items:center;gap:2px;width:54px;height:54px;border:1px solid #dfcad1;border-radius:14px;background:#f2e4ea;color:#a51a4d;text-decoration:none;font:700 10px/1 Jakarta,Arial,sans-serif}
+.pv-map-pin-btn svg{width:20px;height:20px}
+
+.dash-cal-trigger{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:11px 13px;border:1px solid #dfcad1;border-radius:14px;background:#fff;color:#3b091d;text-align:left;cursor:pointer}
+.dash-cal-trigger svg{width:18px;height:18px;color:#a51a4d;flex:none}
+.dash-cal-trigger span{flex:1;display:grid;gap:2px}
+.dash-cal-trigger strong{font:700 13px/1.2 Jakarta,Arial,sans-serif}
+.dash-cal-trigger small{font:400 11px/1.3 Jakarta,Arial,sans-serif;color:#795661}
