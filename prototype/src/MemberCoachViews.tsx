@@ -12,6 +12,7 @@ import { KeyboardInput, KeyboardTextarea, useKeyboard } from "./mobile";
 import {
   calcCoachCheckout,
   COACH_AREAS,
+  COACH_CATEGORIES,
   COACH_DISCIPLINES,
   COACH_PARTNER_VENUES,
   formatCoachOffer,
@@ -52,6 +53,8 @@ type Props = {
   onBack: () => void;
   onRequireSetup: () => void;
   onNotify: (text: string, target?: "member" | "coach") => void;
+  onFindCompany?: (session: CoachSession) => void;
+  onShareSession?: (session: CoachSession) => void;
 };
 
 const futureDate = (daysAhead: number) => {
@@ -74,6 +77,8 @@ export default function MemberCoachViews({
   onBack,
   onRequireSetup,
   onNotify,
+  onFindCompany,
+  onShareSession,
 }: Props) {
   const keyboard = useKeyboard();
   const screenNode = document.querySelector<HTMLElement>('[data-testid="device-screen"]');
@@ -83,7 +88,6 @@ export default function MemberCoachViews({
   const [interestMode, setInterestMode] = useState<"interests" | "all">("interests");
   const [filterCat, setFilterCat] = useState<"" | CoachCategory>("");
   const [filterMode, setFilterMode] = useState<"" | SessionMode>("");
-  const [filterFormat, setFilterFormat] = useState<"" | SessionFormat>("");
   const [filterArea, setFilterArea] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -145,7 +149,6 @@ export default function MemberCoachViews({
     if (!matchesMemberPrefs([s.category], [s.discipline])) return false;
     if (filterCat && s.category !== filterCat) return false;
     if (filterMode && s.mode !== filterMode) return false;
-    if (filterFormat && s.format !== filterFormat) return false;
     if (filterArea && !s.area.toLowerCase().includes(filterArea.toLowerCase())) return false;
     return true;
   });
@@ -427,7 +430,30 @@ export default function MemberCoachViews({
           <span className="co-step-count">CO-20</span>
         </header>
         <section className="co-card">
-          <span className="co-eyebrow">{selectedSession.discipline} · {selectedSession.mode} · {selectedSession.format}</span>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <span className="co-eyebrow">{selectedSession.discipline} · {selectedSession.mode} · {selectedSession.format}</span>
+            <button
+              type="button"
+              className="co-icon-share-btn"
+              aria-label="Share session"
+              title="Share with Circle, Yaars or external"
+              onClick={() => {
+                if (onShareSession) {
+                  onShareSession(selectedSession);
+                } else {
+                  setNotice(`Shared "${selectedSession.title}" invite link.`);
+                }
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+            </button>
+          </div>
           <h1>{selectedSession.title}</h1>
           <div className="co-mini-row" style={{ marginTop: 8 }}>
             <img src={selectedSession.coachPhoto} alt={selectedSession.coachName} />
@@ -461,10 +487,14 @@ export default function MemberCoachViews({
             type="button"
             className="co-outline-btn"
             onClick={() => {
-              setNotice(`Shared "${selectedSession.title}" invite link with your friends.`);
+              if (onFindCompany) {
+                onFindCompany(selectedSession);
+              } else {
+                setNotice(`Creating a plan to find company for "${selectedSession.title}"...`);
+              }
             }}
           >
-            Share with Friends
+            Find me Company
           </button>
         </div>
 
@@ -544,6 +574,15 @@ export default function MemberCoachViews({
           ))}
         </section>
 
+        {formatCoachOffer(selectedCoach.memberOffer, selectedCoach.additionalOffer) && (
+          <section className="co-card">
+            <h2>Additional Offers</h2>
+            <p style={{ margin: 0, color: "#a51a4d", fontWeight: 700 }}>
+              {formatCoachOffer(selectedCoach.memberOffer, selectedCoach.additionalOffer)}
+            </p>
+          </section>
+        )}
+
         {selectedCoach.mode !== "Online Only" && (
           <section className="co-card">
             <h2>Preferred Locations</h2>
@@ -616,7 +655,7 @@ export default function MemberCoachViews({
           <div>
             <strong>{selectedCoach.name}</strong>
             <small>Indicative rate from AED {selectedCoach.indicativePrice}</small>
-            {formatCoachOffer(selectedCoach.memberOffer) && <small style={{ color: "#a51a4d", fontWeight: 700, display: "block" }}>{formatCoachOffer(selectedCoach.memberOffer)}</small>}
+            {formatCoachOffer(selectedCoach.memberOffer, selectedCoach.additionalOffer) && <small style={{ color: "#a51a4d", fontWeight: 700, display: "block" }}>{formatCoachOffer(selectedCoach.memberOffer, selectedCoach.additionalOffer)}</small>}
           </div>
         </div>
         <div className="co-form">
@@ -630,22 +669,13 @@ export default function MemberCoachViews({
             <label className="co-field">Preferred Date<KeyboardInput type="date" value={reqDraft.date} onChange={(e) => setReqDraft((d) => ({ ...d, date: e.target.value }))} /></label>
             <label className="co-field">Preferred Time<KeyboardInput type="time" value={reqDraft.time} onChange={(e) => setReqDraft((d) => ({ ...d, time: e.target.value }))} /></label>
           </div>
-          <div className="co-pair">
-            <label className="co-field">
-              Mode
-              <select value={reqDraft.mode} onChange={(e) => setReqDraft((d) => ({ ...d, mode: e.target.value as SessionMode }))}>
-                {selectedCoach.mode !== "Online Only" && <option value="Offline">Offline</option>}
-                {selectedCoach.mode !== "Offline Only" && <option value="Online">Online</option>}
-              </select>
-            </label>
-            <label className="co-field">
-              Format
-              <select value={reqDraft.format} onChange={(e) => setReqDraft((d) => ({ ...d, format: e.target.value as SessionFormat }))}>
-                <option value="Individual">Individual</option>
-                <option value="Group">Group</option>
-              </select>
-            </label>
-          </div>
+          <label className="co-field">
+            Mode
+            <select value={reqDraft.mode} onChange={(e) => setReqDraft((d) => ({ ...d, mode: e.target.value as SessionMode }))}>
+              {selectedCoach.mode !== "Online Only" && <option value="Offline">Offline</option>}
+              {selectedCoach.mode !== "Offline Only" && <option value="Online">Online</option>}
+            </select>
+          </label>
           <div className="co-pair">
             <label className="co-field">Duration (mins)<KeyboardInput type="number" value={String(reqDraft.durationMins)} onChange={(e) => setReqDraft((d) => ({ ...d, durationMins: Number(e.target.value) || 60 }))} /></label>
             <label className="co-field">
@@ -655,9 +685,6 @@ export default function MemberCoachViews({
               </select>
             </label>
           </div>
-          {reqDraft.format === "Group" && (
-            <label className="co-field">Number of Participants<KeyboardInput type="number" value={String(reqDraft.participantsCount)} onChange={(e) => setReqDraft((d) => ({ ...d, participantsCount: Number(e.target.value) || 2 }))} /></label>
-          )}
           {reqDraft.mode === "Offline" && (
             <>
               <label className="co-field">
@@ -895,9 +922,7 @@ export default function MemberCoachViews({
               Category
               <select value={filterCat} onChange={(e) => setFilterCat(e.target.value as "" | CoachCategory)}>
                 <option value="">All Categories</option>
-                <option value="Sports">Sports</option>
-                <option value="Fitness">Fitness</option>
-                <option value="Wellness">Wellness</option>
+                {COACH_CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
               </select>
             </label>
             <label className="co-field">
@@ -909,20 +934,10 @@ export default function MemberCoachViews({
               </select>
             </label>
           </div>
-          <div className="co-pair">
-            <label className="co-field">
-              Format
-              <select value={filterFormat} onChange={(e) => setFilterFormat(e.target.value as "" | SessionFormat)}>
-                <option value="">All Formats</option>
-                <option value="Group">Group</option>
-                <option value="Individual">Individual</option>
-              </select>
-            </label>
-            <label className="co-field">
-              Area
-              <KeyboardInput value={filterArea} onChange={(e) => setFilterArea(e.target.value)} placeholder="e.g. JLT, Marina" />
-            </label>
-          </div>
+          <label className="co-field">
+            Area
+            <KeyboardInput value={filterArea} onChange={(e) => setFilterArea(e.target.value)} placeholder="e.g. JLT, Marina" />
+          </label>
         </section>
       )}
 
@@ -975,7 +990,7 @@ export default function MemberCoachViews({
                 <div className="co-badge-row" style={{ margin: "4px 0" }}>
                   {c.verified && <span className="co-status-chip active">Verified</span>}
                   {c.certified && <span className="co-status-chip active">Certified</span>}
-                  {formatCoachOffer(c.memberOffer) && <span className="co-status-chip offer">{formatCoachOffer(c.memberOffer)}</span>}
+                  {formatCoachOffer(c.memberOffer, c.additionalOffer) && <span className="co-status-chip offer">{formatCoachOffer(c.memberOffer, c.additionalOffer)}</span>}
                 </div>
                 <small className="co-muted">
                   {c.mode} {c.preferredAreas[0] ? `· ${c.preferredAreas[0]}` : ""}

@@ -24,24 +24,55 @@ export type PaymentStatus =
   | "Payment Failed"
   | "Paid";
 
-export type PartnerCategory = "Food & Drinks" | "Sports & Fitness";
+export type PartnerCategory =
+  | "Food & Drinks"
+  | "Sports & Fitness"
+  | "Wellness"
+  | "Shopping"
+  | "Going Out"
+  | "Explore Dubai"
+  | "Day Trips & Outdoors"
+  | "Festivals & Holidays"
+  | "Life Admin";
+
+export const PARTNER_CATEGORIES: PartnerCategory[] = [
+  "Food & Drinks",
+  "Sports & Fitness",
+  "Wellness",
+  "Shopping",
+  "Going Out",
+  "Explore Dubai",
+  "Day Trips & Outdoors",
+  "Festivals & Holidays",
+  "Life Admin",
+];
 
 export const PARTNER_SUBCATEGORIES: Record<PartnerCategory, string[]> = {
-  "Food & Drinks": ["Café", "Restaurant", "Bar", "Bistro", "Lounge"],
+  "Food & Drinks": ["Coffee", "Café", "Friday brunch", "Dinner", "Karak & shawarma", "Restaurant", "Bar", "Bistro", "Lounge"],
   "Sports & Fitness": [
     "Padel",
+    "Gym",
+    "Gym buddy",
+    "Running",
+    "Yoga",
     "Tennis",
     "Badminton",
     "Football",
     "Swimming",
-    "Gym",
     "HYROX",
+    "Boxing",
     "Muay Thai",
     "Karate",
     "Judo",
-    "Boxing",
     "Functional Training",
   ],
+  Wellness: ["Yoga", "Pilates", "Meditation", "Mobility", "Breathwork", "Spa & Recovery"],
+  Shopping: ["Mall day", "Gold & Spice Souk", "Furniture run", "Second opinion", "Boutique & Concept Store"],
+  "Going Out": ["Cinema", "Comedy night", "Concert", "Match screening", "Live Music & Lounges"],
+  "Explore Dubai": ["Old Dubai", "Museums & culture", "Gallery visits", "Heritage & Tours"],
+  "Day Trips & Outdoors": ["Beach walk", "Hiking", "Desert outing", "Kayaking & Water Sports"],
+  "Festivals & Holidays": ["National Day", "Eid", "Diwali", "Christmas", "Seasonal Pop-ups"],
+  "Life Admin": ["Errands", "Flat viewing", "Moving day", "Co-working & Study"],
 };
 
 export type UnavailabilityMode =
@@ -134,6 +165,8 @@ export type PartnerVenue = {
   legalName: string;
   category: PartnerCategory;
   subcategory: string;
+  categories?: PartnerCategory[];
+  subcategories?: string[];
   location: string;
   address: string;
   bookingContact: string;
@@ -145,6 +178,7 @@ export type PartnerVenue = {
   coverPhoto?: string;
   shortDescription?: string;
   benefit: string;
+  additionalOffer?: string;
   memberOffer?: PartnerMemberOffer;
   active: boolean;
   isUserSubmitted?: boolean;
@@ -189,6 +223,8 @@ export type PartnerApplication = {
     publicName: string;
     category: PartnerCategory;
     subcategory: string;
+    categories?: PartnerCategory[];
+    subcategories?: string[];
     contactNumber: string;
     bookingContact: string;
     email: string;
@@ -221,6 +257,7 @@ export type PartnerApplication = {
     country: string;
     currency: string;
   };
+  additionalOffer?: string;
   memberOffer?: PartnerMemberOffer;
   agreementAccepted: boolean;
 };
@@ -543,11 +580,7 @@ export const seedPartnerApplication = (
     country: "United Arab Emirates",
     currency: "AED",
   },
-  memberOffer: {
-    offerTypes: ["discount"],
-    discountPercent: 10,
-    summary: "",
-  },
+  additionalOffer: "",
   agreementAccepted: false,
 });
 

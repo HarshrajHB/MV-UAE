@@ -13,12 +13,12 @@ import {
 import { BottomSheet, KeyboardInput, KeyboardTextarea, useKeyboard } from "./mobile";
 import {
   COACH_AREAS,
+  COACH_CATEGORIES,
   COACH_DISCIPLINES,
   COACH_PARTNER_VENUES,
   type CoachCategory,
   type CoachMerchantStatus,
   type CoachModuleState,
-  type CoachOfferOption,
   type CoachPricingRate,
   type CoachProfile,
   type CoachSession,
@@ -96,18 +96,18 @@ export default function CoachModule({
 
   // Session creation / editing (CO-17, CO-18)
   const [sessionDraft, setSessionDraft] = useState<Partial<CoachSession>>({
-    title: "Evening Padel Group Session",
+    title: "1-on-1 Padel Session",
     category: app.categories[0] || "Sports",
     discipline: app.disciplines[0] || "Padel",
     description: "Structured drills and friendly match play for Meetvoy members.",
     mode: app.mode === "Online Only" ? "Online" : "Offline",
-    format: "Group",
+    format: "Individual",
     date: futureDate(3),
     time: "18:30",
     durationMins: 60,
     skillLevel: "All Levels",
-    capacity: 6,
-    minParticipants: 2,
+    capacity: 1,
+    minParticipants: 1,
     price: 75,
     area: app.preferredAreas[0] || "Business Bay",
     venueName: app.preferredVenues[0] || "Pulse Fitness – Business Bay",
@@ -189,7 +189,7 @@ export default function CoachModule({
       availability: app.availability,
       pricing: app.pricing,
       indicativePrice: app.pricing[0]?.price || 100,
-      memberOffer: app.memberOffer,
+      additionalOffer: app.additionalOffer?.trim() || "",
       status: "Active",
       isUserSubmitted: true,
     };
@@ -480,11 +480,9 @@ export default function CoachModule({
             )}
             <span className="co-label">Session Format</span>
             <div className="co-chip-row">
-              {(["Individual", "Group", "Both Individual and Group"] as const).map((f) => (
-                <button key={f} type="button" className={app.sessionFormatPref === f ? "active" : ""} onClick={() => updateApp((o) => ({ ...o, sessionFormatPref: f }))}>
-                  {f}
-                </button>
-              ))}
+              <button type="button" className="active" onClick={() => updateApp((o) => ({ ...o, sessionFormatPref: "Individual" }))}>
+                Individual
+              </button>
             </div>
             <span className="co-label">Supported Skill Levels (select multiple)</span>
             <div className="co-chip-row">
@@ -792,7 +790,6 @@ export default function CoachModule({
                   Format
                   <select value={newRate.format} onChange={(e) => setNewRate((r) => ({ ...r, format: e.target.value as SessionFormat }))}>
                     <option value="Individual">Individual</option>
-                    <option value="Group">Group</option>
                   </select>
                 </label>
                 <label className="co-field">
@@ -926,7 +923,7 @@ export default function CoachModule({
               <label className="co-field">
                 Category
                 <select value={sessionDraft.category} onChange={(e) => setSessionDraft((s) => ({ ...s, category: e.target.value as CoachCategory }))}>
-                  {(app.categories.length ? app.categories : (["Sports", "Fitness", "Wellness"] as CoachCategory[])).map((c) => (
+                  {(app.categories.length ? app.categories : COACH_CATEGORIES).map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -952,7 +949,6 @@ export default function CoachModule({
               <label className="co-field">
                 Format
                 <select value={sessionDraft.format} onChange={(e) => setSessionDraft((s) => ({ ...s, format: e.target.value as SessionFormat }))}>
-                  <option value="Group">Group</option>
                   <option value="Individual">Individual</option>
                 </select>
               </label>
@@ -1031,7 +1027,7 @@ export default function CoachModule({
                   discipline: sessionDraft.discipline || "Padel",
                   description: sessionDraft.description || "",
                   mode: (sessionDraft.mode || "Offline") as SessionMode,
-                  format: (sessionDraft.format || "Group") as SessionFormat,
+                  format: (sessionDraft.format || "Individual") as SessionFormat,
                   date: sessionDraft.date || futureDate(2),
                   time: sessionDraft.time || "18:00",
                   durationMins: sessionDraft.durationMins || 60,
@@ -1098,7 +1094,7 @@ export default function CoachModule({
                   discipline: sessionDraft.discipline || "Padel",
                   description: sessionDraft.description || "",
                   mode: (sessionDraft.mode || "Offline") as SessionMode,
-                  format: (sessionDraft.format || "Group") as SessionFormat,
+                  format: (sessionDraft.format || "Individual") as SessionFormat,
                   date: sessionDraft.date || futureDate(2),
                   time: sessionDraft.time || "18:00",
                   durationMins: sessionDraft.durationMins || 60,
@@ -1660,7 +1656,7 @@ export default function CoachModule({
 
             <span className="co-label">Coaching Categories (select one or more)</span>
             <div className="co-chip-row">
-              {(["Sports", "Fitness", "Wellness"] as CoachCategory[]).map((cat) => {
+              {COACH_CATEGORIES.map((cat) => {
                 const active = app.categories.includes(cat);
                 return (
                   <button
@@ -1668,10 +1664,15 @@ export default function CoachModule({
                     type="button"
                     className={active ? "active" : ""}
                     onClick={() =>
-                      updateApp((o) => ({
-                        ...o,
-                        categories: active ? o.categories.filter((c) => c !== cat) : [...o.categories, cat],
-                      }))
+                      updateApp((o) => {
+                        const nextCats = active ? o.categories.filter((c) => c !== cat) : [...o.categories, cat];
+                        const allowed = new Set(nextCats.flatMap((c) => COACH_DISCIPLINES[c]));
+                        return {
+                          ...o,
+                          categories: nextCats,
+                          disciplines: o.disciplines.filter((d) => allowed.has(d)),
+                        };
+                      })
                     }
                   >
                     {cat}
@@ -1680,112 +1681,46 @@ export default function CoachModule({
               })}
             </div>
 
-            <span className="co-label">Coaching Disciplines (select multiple)</span>
-            {(app.categories.length ? app.categories : (["Sports", "Fitness", "Wellness"] as CoachCategory[])).map((cat) => (
-              <div key={cat}>
-                <small className="co-muted">{cat}</small>
-                <div className="co-chip-row">
-                  {COACH_DISCIPLINES[cat].map((disc) => {
-                    const active = app.disciplines.includes(disc);
-                    return (
-                      <button
-                        key={disc}
-                        type="button"
-                        className={active ? "active" : ""}
-                        onClick={() =>
-                          updateApp((o) => ({
-                            ...o,
-                            disciplines: active ? o.disciplines.filter((d) => d !== disc) : [...o.disciplines, disc],
-                          }))
-                        }
-                      >
-                        {disc}
-                      </button>
-                    );
-                  })}
+            <span className="co-label">Coaching Subcategories / Disciplines (select multiple)</span>
+            {app.categories.length === 0 ? (
+              <small className="co-muted">Select one or more parent categories above to choose subcategories.</small>
+            ) : (
+              app.categories.map((cat) => (
+                <div key={cat}>
+                  <small className="co-muted">{cat}</small>
+                  <div className="co-chip-row">
+                    {COACH_DISCIPLINES[cat].map((disc) => {
+                      const active = app.disciplines.includes(disc);
+                      return (
+                        <button
+                          key={`${cat}-${disc}`}
+                          type="button"
+                          className={active ? "active" : ""}
+                          onClick={() =>
+                            updateApp((o) => ({
+                              ...o,
+                              disciplines: active ? o.disciplines.filter((d) => d !== disc) : [...o.disciplines, disc],
+                            }))
+                          }
+                        >
+                          {disc}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
 
-            <div className="co-offer-section">
-              <div className="co-offer-head">
-                <strong>What offer do you want to provide?</strong>
-                <small>Stand out to Meetvoy members discovering coaches for the first time.</small>
-              </div>
-              <div className="co-offer-list">
-                {(
-                  [
-                    { id: "free_first", title: "Free First Session", desc: "Complimentary 30-min trial or assessment" },
-                    { id: "discount", title: "Additional Member Discount", desc: "Offer extra % off for Meetvoy members" },
-                    { id: "package", title: "Package Deal", desc: "e.g. 5-Session Bundle or Buy 4 Get 1 Free" },
-                  ] as { id: CoachOfferOption; title: string; desc: string }[]
-                ).map((opt) => {
-                  const currentOffer = app.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" };
-                  const selected = currentOffer.offerTypes.includes(opt.id);
-                  return (
-                    <div key={opt.id} className={`co-offer-card ${selected ? "selected" : ""}`}>
-                      <button
-                        type="button"
-                        className="co-offer-toggle"
-                        onClick={() =>
-                          updateApp((o) => {
-                            const prev = o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" };
-                            const nextTypes = prev.offerTypes.includes(opt.id)
-                              ? prev.offerTypes.filter((t) => t !== opt.id)
-                              : [...prev.offerTypes, opt.id];
-                            return { ...o, memberOffer: { ...prev, offerTypes: nextTypes } };
-                          })
-                        }
-                      >
-                        <span className="co-offer-check">{selected ? <CheckIcon /> : null}</span>
-                        <span className="co-offer-copy">
-                          <strong>{opt.title}</strong>
-                          <small>{opt.desc}</small>
-                        </span>
-                      </button>
-                      {opt.id === "discount" && selected && (
-                        <div className="co-offer-pills">
-                          {[10, 15, 20].map((pct) => (
-                            <button
-                              key={pct}
-                              type="button"
-                              className={currentOffer.discountPercent === pct ? "active" : ""}
-                              onClick={() =>
-                                updateApp((o) => ({
-                                  ...o,
-                                  memberOffer: {
-                                    ...(o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" }),
-                                    discountPercent: pct,
-                                  },
-                                }))
-                              }
-                            >
-                              {pct}% Off
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <label className="co-field">
-                Offer details (shown on your coach profile)
-                <KeyboardInput
-                  value={app.memberOffer?.summary || ""}
-                  onChange={(e) =>
-                    updateApp((o) => ({
-                      ...o,
-                      memberOffer: {
-                        ...(o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" }),
-                        summary: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="e.g. Free first 30-min assessment + 15% off 5-session pack"
-                />
-              </label>
-            </div>
+            <label className="co-field">
+              Additional offers (optional)
+              <KeyboardTextarea
+                rows={2}
+                value={app.additionalOffer || ""}
+                onChange={(e) => updateApp((o) => ({ ...o, additionalOffer: e.target.value }))}
+                placeholder="Optional — write any extra offer for Meetvoy members (e.g. Free first 30-min assessment or 5-session bundle)"
+              />
+            </label>
           </div>
           {screenNode && createPortal(
             <div className="co-dock">

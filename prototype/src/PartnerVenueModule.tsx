@@ -13,13 +13,12 @@ import { BottomSheet, KeyboardInput, KeyboardTextarea, useKeyboard } from "./mob
 import {
   defaultOpeningSchedule,
   formatOpeningHours,
-  formatPartnerOffer,
   isValidPhoneWithCountryCode,
+  PARTNER_CATEGORIES,
   PARTNER_SUBCATEGORIES,
   type DayOpeningHours,
   type MerchantStatus,
   type PartnerCategory,
-  type PartnerOfferOption,
   type PartnerPrototypeState,
   type PartnerTransaction,
   type PartnerVenue,
@@ -210,8 +209,10 @@ export default function PartnerVenueModule({
       id: "pv-cluster-brew",
       name: app.aboutBusiness.publicName.trim() || "Cluster Brew Café",
       legalName: app.aboutBusiness.legalName.trim() || app.merchant.accountHolder.trim() || "Cluster Hospitality LLC",
-      category: app.aboutBusiness.category,
-      subcategory: app.aboutBusiness.subcategory,
+      category: app.aboutBusiness.categories?.[0] || app.aboutBusiness.category,
+      subcategory: app.aboutBusiness.subcategories?.[0] || app.aboutBusiness.subcategory,
+      categories: app.aboutBusiness.categories?.length ? app.aboutBusiness.categories : [app.aboutBusiness.category],
+      subcategories: app.aboutBusiness.subcategories?.length ? app.aboutBusiness.subcategories : [app.aboutBusiness.subcategory],
       location: app.locationInfo.area || "JLT Cluster D",
       address: app.locationInfo.address,
       bookingContact: app.aboutBusiness.bookingContact,
@@ -220,8 +221,8 @@ export default function PartnerVenueModule({
       website: app.aboutBusiness.website || undefined,
       openingHours: app.aboutBusiness.openingHours || "Daily · 08:00 – 22:00",
       openingSchedule: app.aboutBusiness.openingSchedule || defaultOpeningSchedule(),
-      benefit: formatPartnerOffer(app.memberOffer),
-      memberOffer: app.memberOffer,
+      benefit: app.additionalOffer?.trim() ? `10% Meetvoy Discount · ${app.additionalOffer.trim()}` : "10% Meetvoy Discount",
+      additionalOffer: app.additionalOffer?.trim() || "",
       active: merchantDone,
       isUserSubmitted: true,
     };
@@ -682,8 +683,7 @@ export default function PartnerVenueModule({
                         }));
                       }}
                     >
-                      <option value="Food & Drinks">Food &amp; Drinks</option>
-                      <option value="Sports & Fitness">Sports &amp; Fitness</option>
+                      {PARTNER_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </label>
                   <label className="pv-field">
@@ -1121,6 +1121,12 @@ export default function PartnerVenueModule({
       setError("Enter a valid Official Business Email.");
       return;
     }
+    const selectedCats = app.aboutBusiness.categories?.length ? app.aboutBusiness.categories : [app.aboutBusiness.category];
+    const selectedSubs = app.aboutBusiness.subcategories?.length ? app.aboutBusiness.subcategories : [app.aboutBusiness.subcategory];
+    if (!selectedCats.length || !selectedSubs.length) {
+      setError("Select at least one parent category and subcategory.");
+      return;
+    }
     setOnboardingStep("pv-stage2");
   };
 
@@ -1272,19 +1278,99 @@ export default function PartnerVenueModule({
               />
             </label>
 
-            <label className="pv-field">
-              Category
-              <select
-                value={app.aboutBusiness.category}
-                onChange={(e) => {
-                  const cat = e.target.value as PartnerCategory;
-                  updateApp((o) => ({ ...o, aboutBusiness: { ...o.aboutBusiness, category: cat, subcategory: PARTNER_SUBCATEGORIES[cat][0] } }));
-                }}
-              >
-                <option value="Food & Drinks">Food &amp; Drinks</option>
-                <option value="Sports & Fitness">Sports &amp; Fitness</option>
-              </select>
-            </label>
+            <div className="pv-field">
+              <span>Categories (select one or more)</span>
+              <div className="pv-chip-row" style={{ marginBottom: 0 }}>
+                {PARTNER_CATEGORIES.map((cat) => {
+                  const selectedCats = app.aboutBusiness.categories?.length
+                    ? app.aboutBusiness.categories
+                    : [app.aboutBusiness.category];
+                  const active = selectedCats.includes(cat);
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={active ? "active" : ""}
+                      onClick={() =>
+                        updateApp((o) => {
+                          const prevCats = o.aboutBusiness.categories?.length
+                            ? o.aboutBusiness.categories
+                            : [o.aboutBusiness.category];
+                          const nextCats = active
+                            ? prevCats.filter((c) => c !== cat)
+                            : [...prevCats, cat];
+                          const prevSubs = o.aboutBusiness.subcategories?.length
+                            ? o.aboutBusiness.subcategories
+                            : [o.aboutBusiness.subcategory];
+                          const allowedSubs = new Set(nextCats.flatMap((c) => PARTNER_SUBCATEGORIES[c]));
+                          const nextSubs = prevSubs.filter((s) => allowedSubs.has(s));
+                          return {
+                            ...o,
+                            aboutBusiness: {
+                              ...o.aboutBusiness,
+                              categories: nextCats,
+                              subcategories: nextSubs,
+                              category: nextCats[0] || o.aboutBusiness.category,
+                              subcategory: nextSubs[0] || (nextCats[0] ? PARTNER_SUBCATEGORIES[nextCats[0]][0] : o.aboutBusiness.subcategory),
+                            },
+                          };
+                        })
+                      }
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {(app.aboutBusiness.categories?.length ? app.aboutBusiness.categories : [app.aboutBusiness.category]).length > 0 && (
+              <div className="pv-field">
+                <span>Subcategories (select one or more)</span>
+                {(app.aboutBusiness.categories?.length ? app.aboutBusiness.categories : [app.aboutBusiness.category]).map((cat) => {
+                  const selectedSubs = app.aboutBusiness.subcategories?.length
+                    ? app.aboutBusiness.subcategories
+                    : [app.aboutBusiness.subcategory];
+                  return (
+                    <div key={cat} style={{ marginTop: 4 }}>
+                      <small className="pv-muted" style={{ display: "block", marginBottom: 6 }}>{cat}</small>
+                      <div className="pv-chip-row" style={{ marginBottom: 0 }}>
+                        {PARTNER_SUBCATEGORIES[cat].map((sub) => {
+                          const active = selectedSubs.includes(sub);
+                          return (
+                            <button
+                              key={`${cat}-${sub}`}
+                              type="button"
+                              className={active ? "active" : ""}
+                              onClick={() =>
+                                updateApp((o) => {
+                                  const prevSubs = o.aboutBusiness.subcategories?.length
+                                    ? o.aboutBusiness.subcategories
+                                    : [o.aboutBusiness.subcategory];
+                                  const nextSubs = active
+                                    ? prevSubs.filter((s) => s !== sub)
+                                    : [...prevSubs, sub];
+                                  return {
+                                    ...o,
+                                    aboutBusiness: {
+                                      ...o.aboutBusiness,
+                                      subcategories: nextSubs,
+                                      subcategory: nextSubs[0] || sub,
+                                    },
+                                  };
+                                })
+                              }
+                            >
+                              {sub}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <label className="pv-field">
               Area
@@ -1331,85 +1417,15 @@ export default function PartnerVenueModule({
               />
             </label>
 
-            <div className="pv-offer-section">
-              <div className="pv-offer-head">
-                <strong>What offer do you want to provide?</strong>
-                <small>Choose perks to attract Meetvoy members when they plan meetups at your venue.</small>
-              </div>
-              <div className="pv-offer-list">
-                {(
-                  [
-                    { id: "discount", title: "Additional Discount", desc: "Offer 10% standard or extra % off member bills" },
-                    { id: "package", title: "Package / Bundle Deal", desc: "e.g. 2-for-1 court hour or group combo" },
-                    { id: "first_visit", title: "Free First-Visit Perk", desc: "e.g. Complimentary welcome drink or trial pass" },
-                  ] as { id: PartnerOfferOption; title: string; desc: string }[]
-                ).map((opt) => {
-                  const currentOffer = app.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" };
-                  const selected = currentOffer.offerTypes.includes(opt.id);
-                  return (
-                    <div key={opt.id} className={`pv-offer-card ${selected ? "selected" : ""}`}>
-                      <button
-                        type="button"
-                        className="pv-offer-toggle"
-                        onClick={() =>
-                          updateApp((o) => {
-                            const prev = o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" };
-                            const nextTypes = prev.offerTypes.includes(opt.id)
-                              ? prev.offerTypes.filter((t) => t !== opt.id)
-                              : [...prev.offerTypes, opt.id];
-                            return { ...o, memberOffer: { ...prev, offerTypes: nextTypes.length ? nextTypes : [opt.id] } };
-                          })
-                        }
-                      >
-                        <span className="pv-offer-check">{selected ? <CheckIcon /> : null}</span>
-                        <span className="pv-offer-copy">
-                          <strong>{opt.title}</strong>
-                          <small>{opt.desc}</small>
-                        </span>
-                      </button>
-                      {opt.id === "discount" && selected && (
-                        <div className="pv-offer-pills">
-                          {[10, 15, 20].map((pct) => (
-                            <button
-                              key={pct}
-                              type="button"
-                              className={currentOffer.discountPercent === pct ? "active" : ""}
-                              onClick={() =>
-                                updateApp((o) => ({
-                                  ...o,
-                                  memberOffer: {
-                                    ...(o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" }),
-                                    discountPercent: pct,
-                                  },
-                                }))
-                              }
-                            >
-                              {pct}%{pct === 10 ? " (Standard)" : ""}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <label className="pv-field">
-                Offer summary (shown to members)
-                <KeyboardInput
-                  value={app.memberOffer?.summary || ""}
-                  onChange={(e) =>
-                    updateApp((o) => ({
-                      ...o,
-                      memberOffer: {
-                        ...(o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" }),
-                        summary: e.target.value,
-                      },
-                    }))
-                  }
-                  placeholder="e.g. 15% off court bookings + free welcome drink"
-                />
-              </label>
-            </div>
+            <label className="pv-field">
+              Additional offers (optional)
+              <KeyboardTextarea
+                rows={2}
+                value={app.additionalOffer || ""}
+                onChange={(e) => updateApp((o) => ({ ...o, additionalOffer: e.target.value }))}
+                placeholder="Optional — describe any extra perk or offer for Meetvoy members (e.g. Free welcome drink or 2-for-1 court hour)"
+              />
+            </label>
           </div>
 
           {screenNode && createPortal(

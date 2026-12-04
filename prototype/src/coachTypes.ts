@@ -1,4 +1,27 @@
-export type CoachCategory = "Sports" | "Fitness" | "Wellness";
+export type CoachCategory =
+  | "Sports"
+  | "Fitness"
+  | "Wellness"
+  | "Food & Drinks"
+  | "Shopping"
+  | "Going Out"
+  | "Explore Dubai"
+  | "Day Trips & Outdoors"
+  | "Festivals & Holidays"
+  | "Life Admin";
+
+export const COACH_CATEGORIES: CoachCategory[] = [
+  "Sports",
+  "Fitness",
+  "Wellness",
+  "Food & Drinks",
+  "Shopping",
+  "Going Out",
+  "Explore Dubai",
+  "Day Trips & Outdoors",
+  "Festivals & Holidays",
+  "Life Admin",
+];
 
 export const COACH_DISCIPLINES: Record<CoachCategory, string[]> = {
   Sports: [
@@ -22,6 +45,13 @@ export const COACH_DISCIPLINES: Record<CoachCategory, string[]> = {
     "MMA",
   ],
   Wellness: ["Yoga", "Pilates", "Meditation", "Mobility", "Breathwork"],
+  "Food & Drinks": ["Coffee Tasting", "Cooking & Baking", "Nutrition Coaching", "Barista Basics"],
+  Shopping: ["Personal Styling", "Wardrobe Curation", "Souk & Local Finds"],
+  "Going Out": ["Social Confidence", "Comedy & Improv", "Music & DJ Basics"],
+  "Explore Dubai": ["Photography Walks", "Heritage & Culture Guiding", "Art & Gallery Walks"],
+  "Day Trips & Outdoors": ["Hiking", "Beach Fitness", "Desert Trekking", "Kayaking & Paddle"],
+  "Festivals & Holidays": ["Cultural Hosting", "Event & Gathering Prep"],
+  "Life Admin": ["Productivity & Habits", "Relocation & City Setup", "Public Speaking"],
 };
 
 export const COACH_AREAS = [
@@ -133,7 +163,8 @@ export type CoachMemberOffer = {
   summary: string;
 };
 
-export const formatCoachOffer = (offer?: CoachMemberOffer): string => {
+export const formatCoachOffer = (offer?: CoachMemberOffer, additionalOffer?: string): string => {
+  if (additionalOffer?.trim()) return additionalOffer.trim();
   if (!offer || !offer.offerTypes.length) {
     return offer?.summary?.trim() || "";
   }
@@ -166,6 +197,7 @@ export type CoachProfile = {
   availability: CoachDayAvailability[];
   pricing: CoachPricingRate[];
   indicativePrice: number;
+  additionalOffer?: string;
   memberOffer?: CoachMemberOffer;
   status: CoachProfileStatus;
   isUserSubmitted?: boolean;
@@ -186,6 +218,7 @@ export type CoachApplication = {
   languages: string[];
   categories: CoachCategory[];
   disciplines: string[];
+  additionalOffer?: string;
   memberOffer?: CoachMemberOffer;
   docs: CoachDocItem[];
   declarationAccepted: boolean;
@@ -743,11 +776,7 @@ export const seedCoachApplication = (
   languages: ["English", "Hindi"],
   categories: ["Sports", "Fitness"],
   disciplines: ["Padel", "HYROX"],
-  memberOffer: {
-    offerTypes: ["free_first"],
-    discountPercent: 10,
-    summary: "",
-  },
+  additionalOffer: "",
   docs: defaultCoachDocs(),
   declarationAccepted: false,
   merchant: {

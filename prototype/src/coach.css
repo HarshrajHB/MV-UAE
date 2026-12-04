@@ -143,3 +143,6 @@
 .co-offer-pills button{border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 .co-offer-pills button.active{background:#3b091d;border-color:#3b091d;color:#fff}
 .co-status-chip.offer{background:#fdf0f4;color:#a51a4d;border:1px solid #ecc6d3}
+
+.co-icon-share-btn{display:grid;place-items:center;width:32px;height:32px;border:1px solid #eadfe1;border-radius:10px;background:#faf7f3;color:#a51a4d;cursor:pointer;flex:none}
+.co-icon-share-btn:hover{background:#f2e4ea}
