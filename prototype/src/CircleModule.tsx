@@ -20,7 +20,8 @@ type Props = {
   allCircles:Record<"Buddy"|"Close Buddy",CircleRecord[]>; setAllCircles:Dispatch<SetStateAction<Record<"Buddy"|"Close Buddy",CircleRecord[]>>>;
   connections:string[]; setConnections:Dispatch<SetStateAction<string[]>>; plans:CirclePlanRecord[];
   photoFor:(name:string)=>string; onSetup:()=>void; onCreatePlan:(context:CirclePlanContext)=>void; onOpenPlan:(id:string)=>void; onJoinPlan:(id:string)=>void;
-  onSharePlan:(id:string,circleName:string)=>void; onAddPlanMember:(id:string,name:string)=>void; onRenameCircle:(oldName:string,newName:string)=>void; onOpenProfile:(name:string)=>void; onCommunity:()=>void; onUpgrade:()=>void; onNotice:(text:string)=>void;
+  onSharePlan:(id:string,circleName:string)=>void; onAddPlanMember:(id:string,name:string)=>void; onRenameCircle:(oldName:string,newName:string)=>void; onOpenProfile:(name:string)=>void; onUpgrade:()=>void; onNotice:(text:string)=>void;
+  onOpenNotifications?:()=>void; notificationCount?:number;
   initialRoute?:Route; initialPeople?:string[];
 };
 const storeKey=(phone:string)=>"meetvoy-circle-module-"+phone;
@@ -45,7 +46,7 @@ const iconChoices:[CircleRecord["icon"],string][]=[["heart","Friends"],["coffee"
 const isCurrentPlan=(plan:CirclePlanRecord)=>["open","gathering","scheduled","live","invited"].includes(plan.status);
 
 export default function CircleModule(props:Props) {
-  const {guest,tier,phone,memberName,allCircles,setAllCircles,connections,setConnections,plans,photoFor,onSetup,onCreatePlan,onOpenPlan,onJoinPlan,onSharePlan,onRenameCircle,onOpenProfile,onCommunity,onUpgrade,onNotice}=props;
+  const {guest,tier,phone,memberName,allCircles,setAllCircles,connections,setConnections,plans,photoFor,onSetup,onCreatePlan,onOpenPlan,onJoinPlan,onSharePlan,onRenameCircle,onOpenProfile,onUpgrade,onNotice,onOpenNotifications,notificationCount=0}=props;
   const keyboard=useKeyboard();
   const circles=guest?[]:allCircles[tier];
   const [route,setRoute]=useState<Route>(()=>props.initialRoute||((sessionStorage.getItem("meetvoy-circle-route-"+phone) as Route)||"overview"));
@@ -143,10 +144,10 @@ export default function CircleModule(props:Props) {
     content=<><header className="cm-social-header">
         <h1>Social</h1>
         <div className="cm-social-actions">
-          <button type="button" className={"cm-yaars-btn "+(route==="yaars"?"active":"")} aria-label={`My Yaars (${yaarsCount})`} aria-pressed={route==="yaars"} onClick={()=>{keyboard.hide();setMessage("");setRoute(old=>old==="yaars"?"overview":"yaars");}}>
-            <img src="/meetvoy/yaars-friends.png" alt=""/>
-            <span className="cm-yaars-count">{yaarsCount}</span>
-          </button>
+          {!guest&&onOpenNotifications&&<button type="button" className="cm-notif-btn" aria-label={notificationCount?`Notifications (${notificationCount})`:"Notifications"} onClick={()=>{keyboard.hide();onOpenNotifications();}}>
+            <BellIcon/>
+            {notificationCount>0&&<span className="cm-yaars-count">{notificationCount}</span>}
+          </button>}
           <button type="button" className={"cm-search-trigger "+(socialSearchOpen?"open":"")} aria-label={socialSearchOpen?"Close search":"Search"} aria-expanded={socialSearchOpen} onClick={()=>{if(socialSearchOpen){keyboard.hide();setQuery("");setYaarQuery("");}setSocialSearchOpen(open=>!open);}}>
             <MagnifyingGlassIcon/>
             {socialSearchOpen&&<KeyboardInput autoFocus aria-label={route==="yaars"?"Search Yaars":"Search Circles"} value={route==="yaars"?yaarQuery:query} onChange={event=>route==="yaars"?setYaarQuery(event.target.value):setQuery(event.target.value)} placeholder={route==="yaars"?"Find a Yaar":"Search Circles"}/>}
@@ -155,7 +156,7 @@ export default function CircleModule(props:Props) {
       </header>
       <div className="cm-social-tabs" role="tablist" aria-label="Social sections">
         <button type="button" className={route==="overview"?"active":""} role="tab" aria-selected={route==="overview"} onClick={()=>{keyboard.hide();setMessage("");setRoute("overview");}}><img src="/meetvoy/circle-linked-hands.png" alt=""/><span>Circles</span></button>
-        <button type="button" role="tab" aria-selected={false} onClick={()=>{keyboard.hide();onCommunity();}}><img src="/meetvoy/communities-group.png" alt=""/><span>Communities</span></button>
+        <button type="button" className={route==="yaars"?"active":""} role="tab" aria-selected={route==="yaars"} onClick={()=>{keyboard.hide();setMessage("");setRoute("yaars");}}><img src="/meetvoy/yaars-friends.png" alt=""/><span>YAAR</span></button>
       </div>
       {route==="yaars"?<>
         <section className="cm-section">

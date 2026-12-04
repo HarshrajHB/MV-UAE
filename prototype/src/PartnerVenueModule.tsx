@@ -200,8 +200,10 @@ export default function PartnerVenueModule({
     </BottomSheet>
   );
 
-  // --- Admin Final Approval & Venue Activation ---
+  // --- Admin Final Approval & Venue Onboarding ---
   const activatePartnerVenue = () => {
+    const merchantDone = app.merchant.status === "Approved";
+    const nextStatus = merchantDone ? "Active" : "Approved";
     const newVenue: PartnerVenue = {
       id: "pv-cluster-brew",
       name: app.aboutBusiness.publicName.trim() || "Cluster Brew Café",
@@ -217,29 +219,34 @@ export default function PartnerVenueModule({
       openingHours: app.aboutBusiness.openingHours || "Daily · 08:00 – 22:00",
       openingSchedule: app.aboutBusiness.openingSchedule || defaultOpeningSchedule(),
       benefit: "10% Meetvoy Discount",
-      active: true,
+      active: merchantDone,
       isUserSubmitted: true,
     };
     setState((old) => ({
       ...old,
-      application: { ...old.application, status: "Active", adminNote: undefined },
+      application: { ...old.application, status: nextStatus, adminNote: undefined },
       venues: old.venues.some((v) => v.id === newVenue.id)
         ? old.venues.map((v) => (v.id === newVenue.id ? newVenue : v))
         : [newVenue, ...old.venues],
     }));
     setOnboardingStep("pv-activated");
-    setNotice(`${newVenue.name} is now live!`);
-    onNotify(`${newVenue.name} is now an active Partner Venue!`, "member");
+    setNotice(
+      merchantDone
+        ? `${newVenue.name} is now live!`
+        : `${newVenue.name} approved! Complete Merchant KYC in your Profile to go live.`
+    );
+    onNotify(
+      merchantDone
+        ? `${newVenue.name} is now an active Partner Venue!`
+        : `${newVenue.name} approved! Complete Merchant KYC in your Profile to activate.`,
+      "member"
+    );
   };
 
   const adminApprove = () => {
     setError("");
     if (!app.docs.tradeLicence.uploaded || !app.docs.ownershipAuth.uploaded) {
       setError("Required business documents must be uploaded.");
-      return;
-    }
-    if (app.merchant.status !== "Approved") {
-      setError("Merchant account must be approved before activating the Partner Venue.");
       return;
     }
     if (!app.agreementAccepted) {
@@ -348,12 +355,80 @@ export default function PartnerVenueModule({
   // =========================================================================
   // PARTNER VENUE DASHBOARD & MERCHANT PROFILE (One Screen + Top-Right Profile)
   // =========================================================================
-  if (perspective === "owner" && app.status === "Active" && activeVenue) {
-    const venueTxns = state.transactions.filter((t) => t.venueId === activeVenue.id && t.paymentStatus === "Paid");
+  if (perspective === "owner" && (app.status === "Active" || app.status === "Approved") && activeVenue) {
+    const isMerchantApproved = app.merchant.status === "Approved";
+    const isProfileComplete = Boolean(activeVenue.coverPhoto?.trim() && activeVenue.shortDescription?.trim());
+    const isVenueLive = isMerchantApproved && isProfileComplete && app.status === "Active";
+    const realTxns = state.transactions.filter((t) => t.venueId === activeVenue.id && t.paymentStatus === "Paid");
+    const samplePastTxns: PartnerTransaction[] = realTxns.length
+      ? []
+      : [
+          {
+            id: "txn-sample-1019",
+            planId: "sample-past-1",
+            planTitle: "Coffee & Catch-up",
+            venueId: activeVenue.id,
+            venueName: activeVenue.name,
+            memberName: "Maya",
+            originalAmount: 240,
+            discountAmount: 24,
+            payableAmount: 216,
+            paymentStatus: "Paid",
+            paymentMethod: "Apple Pay",
+            transactionRef: "TXN-1019",
+            createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+            paidAt: new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10),
+          },
+          {
+            id: "txn-sample-1014",
+            planId: "sample-past-2",
+            planTitle: "Morning Espresso Social",
+            venueId: activeVenue.id,
+            venueName: activeVenue.name,
+            memberName: "Priya",
+            originalAmount: 185,
+            discountAmount: 18.5,
+            payableAmount: 166.5,
+            paymentStatus: "Paid",
+            paymentMethod: "Card",
+            transactionRef: "TXN-1014",
+            createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+            paidAt: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
+          },
+        ];
+    const venueTxns = [...realTxns, ...samplePastTxns];
     const monthVol = venueTxns.reduce((s, t) => s + t.payableAmount, 0);
 
     const linkedPlans = venuePlans.filter((p) => p.partnerVenueId === activeVenue.id);
-    const upcomingPlans = linkedPlans.filter((p) => !["completed", "ended", "cancelled"].includes(p.status));
+    const liveUpcoming = linkedPlans.filter((p) => !["completed", "ended", "cancelled"].includes(p.status));
+    const dayAhead = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    const sampleUpcoming: VenueBookingPlan[] = liveUpcoming.length
+      ? []
+      : [
+          {
+            id: "sample-up-1",
+            title: "Morning Coffee & Co-working",
+            date: dayAhead(1),
+            time: "09:30",
+            status: "scheduled",
+            partnerVenueId: activeVenue.id,
+            people: ["Maya", "Rana", "You"],
+            capacity: 4,
+            activity: activeVenue.category,
+          },
+          {
+            id: "sample-up-2",
+            title: "Weekend Meetup",
+            date: dayAhead(3),
+            time: "17:00",
+            status: "gathering",
+            partnerVenueId: activeVenue.id,
+            people: ["Noor", "Sara"],
+            capacity: 5,
+            activity: activeVenue.category,
+          },
+        ];
+    const upcomingPlans = [...liveUpcoming, ...sampleUpcoming];
     const pastPlans = linkedPlans.filter((p) => ["completed", "ended"].includes(p.status));
     const totalBookingsCount = upcomingPlans.length + Math.max(pastPlans.length, venueTxns.length);
 
@@ -469,6 +544,100 @@ export default function PartnerVenueModule({
 
           {notice && <p className="pv-notice-banner" role="status">{notice}</p>}
           {error && <p className="pv-error" role="alert">{error}</p>}
+
+          <section className="pv-card">
+            <div className="pv-card-top">
+              <p className="pv-eyebrow">VENUE COVER &amp; DESCRIPTION</p>
+              <span className={`pv-status-chip ${isProfileComplete ? "active" : ""}`}>
+                {isProfileComplete ? "Complete" : "Required to Go Live"}
+              </span>
+            </div>
+            <p className="pv-muted" style={{ marginBottom: 10 }}>
+              Add 1 cover photo and a short 1-line description so members can see your venue in Create Plan.
+            </p>
+            {activeVenue.coverPhoto ? (
+              <div className="pv-cover-preview">
+                <img src={activeVenue.coverPhoto} alt={activeVenue.name} />
+                <button
+                  type="button"
+                  className="pv-text-link"
+                  onClick={() =>
+                    setState((old) => ({
+                      ...old,
+                      venues: old.venues.map((v) =>
+                        v.id === activeVenue.id ? { ...v, coverPhoto: "", active: false } : v
+                      ),
+                    }))
+                  }
+                >
+                  Remove photo
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="pv-soft-btn"
+                style={{ marginBottom: 10 }}
+                onClick={() => {
+                  const sampleUrl =
+                    activeVenue.category === "Sports & Fitness"
+                      ? "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?auto=format&fit=crop&w=640&q=80"
+                      : "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&q=80";
+                  setState((old) => ({
+                    ...old,
+                    venues: old.venues.map((v) =>
+                      v.id === activeVenue.id ? { ...v, coverPhoto: sampleUrl } : v
+                    ),
+                  }));
+                }}
+              >
+                + Upload Cover Photo (Demo)
+              </button>
+            )}
+            <label className="pv-field">
+              Short Description (1 line)
+              <KeyboardInput
+                maxLength={110}
+                value={activeVenue.shortDescription || ""}
+                placeholder="e.g. Specialty coffee & quiet lakeside seating in JLT."
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setState((old) => ({
+                    ...old,
+                    venues: old.venues.map((v) =>
+                      v.id === activeVenue.id ? { ...v, shortDescription: val } : v
+                    ),
+                  }));
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className="pv-primary-btn"
+              style={{ marginTop: 10 }}
+              onClick={() => {
+                setError("");
+                if (!activeVenue.coverPhoto?.trim() || !activeVenue.shortDescription?.trim()) {
+                  setError("Add both 1 cover photo and a short description.");
+                  return;
+                }
+                if (isMerchantApproved) {
+                  setState((old) => ({
+                    ...old,
+                    application: { ...old.application, status: "Active" },
+                    venues: old.venues.map((v) =>
+                      v.id === activeVenue.id ? { ...v, active: true } : v
+                    ),
+                  }));
+                  setNotice("Profile complete & Merchant KYC approved — your venue is now LIVE!");
+                } else {
+                  setNotice("Cover photo & description saved! Complete Merchant KYC below to go live.");
+                }
+              }}
+            >
+              {isMerchantApproved ? "Save & Activate Venue" : "Save Venue Showcase"}
+            </button>
+          </section>
 
           <section className="pv-card">
             <div className="pv-section-head">
@@ -595,12 +764,87 @@ export default function PartnerVenueModule({
           </section>
 
           <section className="pv-card">
-            <p className="pv-eyebrow">MERCHANT ACCOUNT &amp; PAYOUTS</p>
-            <div className="pv-kv-list">
-              <div><span>Account Holder</span><strong>{app.merchant.accountHolder || app.merchant.businessName}</strong></div>
-              <div><span>Merchant Reference</span><strong>{app.merchant.reference || "MER-10024"}</strong></div>
-              <div><span>Settlement IBAN</span><strong>{app.merchant.iban}</strong></div>
-              <div><span>Gateway Status</span><strong className="pv-green-text">{app.merchant.status}</strong></div>
+            <div className="pv-card-top">
+              <p className="pv-eyebrow">MERCHANT ACCOUNT &amp; KYC</p>
+              <span className={`pv-status-chip ${isMerchantApproved ? "active" : ""}`}>
+                {app.merchant.status}
+              </span>
+            </div>
+            {!isMerchantApproved && (
+              <p className="pv-muted" style={{ marginBottom: 10 }}>
+                Complete your Merchant Account &amp; KYC below to activate your venue and appear in Create Plan.
+              </p>
+            )}
+            <div className="pv-chip-row">
+              <button
+                type="button"
+                className={app.merchant.mode === "new" ? "active" : ""}
+                onClick={() => updateApp((o) => ({ ...o, merchant: { ...o.merchant, mode: "new" } }))}
+              >
+                Create New Account
+              </button>
+              <button
+                type="button"
+                className={app.merchant.mode === "existing" ? "active" : ""}
+                onClick={() => updateApp((o) => ({ ...o, merchant: { ...o.merchant, mode: "existing" } }))}
+              >
+                Connect Existing
+              </button>
+            </div>
+            <div className="pv-form">
+              <label className="pv-field">
+                Account Holder / Legal Entity
+                <KeyboardInput
+                  value={app.merchant.accountHolder}
+                  onChange={(e) => updateApp((o) => ({ ...o, merchant: { ...o.merchant, accountHolder: e.target.value } }))}
+                />
+              </label>
+              <label className="pv-field">
+                Bank Name
+                <KeyboardInput
+                  value={app.merchant.bankName}
+                  onChange={(e) => updateApp((o) => ({ ...o, merchant: { ...o.merchant, bankName: e.target.value } }))}
+                />
+              </label>
+              <label className="pv-field">
+                Settlement IBAN
+                <KeyboardInput
+                  value={app.merchant.iban}
+                  onChange={(e) => updateApp((o) => ({ ...o, merchant: { ...o.merchant, iban: e.target.value } }))}
+                />
+              </label>
+            </div>
+            {app.merchant.reference && (
+              <div className="pv-kv-row" style={{ marginTop: 10 }}>
+                <span>Merchant Reference</span>
+                <strong>{app.merchant.reference}</strong>
+              </div>
+            )}
+            {!isMerchantApproved && (
+              <div className="pv-action-stack" style={{ marginTop: 12 }}>
+                <button
+                  type="button"
+                  className="pv-primary-btn"
+                  onClick={() => {
+                    if (!app.merchant.accountHolder.trim() || !app.merchant.iban.trim()) {
+                      setError("Enter Account Holder name and Settlement IBAN first.");
+                      return;
+                    }
+                    setMerchantStatus("Approved");
+                    setNotice("Merchant KYC Approved! Your venue is now LIVE in Create Plan.");
+                  }}
+                >
+                  Complete Merchant KYC &amp; Activate Venue
+                </button>
+              </div>
+            )}
+            <div className="pv-sim-row">
+              <small>Prototype Gateway Simulation:</small>
+              {(["Approved", "Pending Verification", "Rejected"] as MerchantStatus[]).map((st) => (
+                <button key={st} type="button" onClick={() => setMerchantStatus(st)}>
+                  {st}
+                </button>
+              ))}
             </div>
           </section>
 
@@ -635,11 +879,29 @@ export default function PartnerVenueModule({
         {notice && <p className="pv-notice-banner" role="status">{notice}</p>}
         {error && <p className="pv-error" role="alert">{error}</p>}
 
+        {!isVenueLive && (
+          <div className="pv-unavail-banner" style={{ marginBottom: 12 }}>
+            <p>
+              <strong>Finish Your Profile to Go Live:</strong>{" "}
+              {!isProfileComplete && !isMerchantApproved
+                ? "Add 1 cover photo & short description, and complete Merchant KYC in your Merchant Profile."
+                : !isProfileComplete
+                  ? "Add 1 cover photo & short description in your Merchant Profile to appear in Create Plan."
+                  : "Complete Merchant Account & KYC in your Merchant Profile to activate your venue."}
+            </p>
+            <button type="button" className="pv-secondary-btn" onClick={() => setMerchantProfileOpen(true)}>
+              Finish Merchant Profile <ChevronRightIcon />
+            </button>
+          </div>
+        )}
+
         {/* 2. Meetvoy Bookings & Activity Snapshot */}
         <section className="pv-section">
           <div className="pv-section-head">
             <h2>Venue Activity</h2>
-            <span className="pv-status-chip active">10% Partner</span>
+            <span className={`pv-status-chip ${isVenueLive ? "active" : ""}`}>
+              {isVenueLive ? "10% Partner · Live" : "Pending Setup"}
+            </span>
           </div>
           <div className="pv-counter-grid">
             <div className="pv-counter"><span>Upcoming Plans</span><strong>{upcomingPlans.length}</strong></div>
@@ -870,14 +1132,6 @@ export default function PartnerVenueModule({
       setError("Confirm you are authorized to register this business.");
       return;
     }
-    if (!app.merchant.accountHolder.trim() || !app.merchant.iban.trim()) {
-      setError("Enter your Account Holder name and Settlement IBAN.");
-      return;
-    }
-    if (app.merchant.status !== "Approved") {
-      setError("Payment Gateway must approve your Merchant Account before submitting.");
-      return;
-    }
     if (!app.agreementAccepted) {
       setError("Please agree to Meetvoy's Partner Terms & 10% Member Discount.");
       return;
@@ -908,11 +1162,28 @@ export default function PartnerVenueModule({
     updateApp((old) => ({ ...old, docs: { ...old.docs, [key]: { uploaded: false, fileName: "" } } }));
 
   const setMerchantStatus = (status: MerchantStatus) => {
-    updateApp((old) => ({
-      ...old,
-      merchant: { ...old.merchant, status, reference: status === "Approved" ? "MER-10024" : old.merchant.reference },
-    }));
-    if (status === "Approved") onNotify("Merchant Account Approved by Gateway (MER-10024)", "member");
+    setState((old) => {
+      const isApproved = status === "Approved";
+      const targetVenue = old.venues.find((v) => v.isUserSubmitted) || old.venues[0];
+      const profileDone = Boolean(targetVenue?.coverPhoto?.trim() && targetVenue?.shortDescription?.trim());
+      const wasOnboarded = old.application.status === "Approved" || old.application.status === "Active";
+      const canGoLive = isApproved && wasOnboarded && profileDone;
+      const nextAppStatus = canGoLive ? "Active" : !isApproved && old.application.status === "Active" ? "Approved" : old.application.status;
+      return {
+        ...old,
+        application: {
+          ...old.application,
+          status: nextAppStatus,
+          merchant: {
+            ...old.application.merchant,
+            status,
+            reference: isApproved ? "MER-10024" : old.application.merchant.reference,
+          },
+        },
+        venues: old.venues.map((v) => (v.isUserSubmitted ? { ...v, active: canGoLive } : v)),
+      };
+    });
+    if (status === "Approved") onNotify("Merchant Account Approved (MER-10024)", "member");
   };
 
   return (
@@ -1080,11 +1351,13 @@ export default function PartnerVenueModule({
 
           <ol className="pv-timeline">
             <li className="done">Stage 1: Venue &amp; Contact Details</li>
-            <li className="done">Stage 2: Trade Licence &amp; Merchant Account</li>
-            <li className={app.status === "Active" ? "done" : "current"}>
-              Meetvoy Admin Final Approval
+            <li className="done">Stage 2: Business Verification &amp; Terms</li>
+            <li className={app.status === "Active" || app.status === "Approved" ? "done" : "current"}>
+              Meetvoy Admin Approval
             </li>
-            <li className={app.status === "Active" ? "done" : ""}>Partner Venue Live</li>
+            <li className={app.status === "Active" ? "done" : app.status === "Approved" ? "current" : ""}>
+              Merchant KYC in Profile (Go Live)
+            </li>
           </ol>
 
           <div className="pv-action-stack">
@@ -1104,9 +1377,9 @@ export default function PartnerVenueModule({
       {onboardingStep === "pv-stage2" && (
         <>
           <div className="pv-intro">
-            <p className="pv-eyebrow">STAGE 2 OF 2 · VERIFICATION &amp; PAYOUTS</p>
-            <h1>Verify &amp; Connect Payouts</h1>
-            <p>Submit your Trade Licence and Merchant Account for Meetvoy Admin approval.</p>
+            <p className="pv-eyebrow">STAGE 2 OF 2 · VERIFICATION &amp; TERMS</p>
+            <h1>Verify Business &amp; Agree</h1>
+            <p>Submit your Trade Licence for Meetvoy Admin approval. You can complete Merchant KYC in your Profile afterward.</p>
           </div>
 
           <section className="pv-card">
@@ -1199,40 +1472,6 @@ export default function PartnerVenueModule({
             </label>
           </section>
 
-          <section className="pv-card">
-            <h2>2. Merchant Account &amp; Payouts</h2>
-            <div className="pv-form">
-              <label className="pv-field">
-                Account Holder / Legal Entity
-                <KeyboardInput
-                  value={app.merchant.accountHolder}
-                  onChange={(e) => updateApp((o) => ({ ...o, merchant: { ...o.merchant, accountHolder: e.target.value } }))}
-                />
-              </label>
-              <label className="pv-field">
-                Settlement IBAN
-                <KeyboardInput
-                  value={app.merchant.iban}
-                  onChange={(e) => updateApp((o) => ({ ...o, merchant: { ...o.merchant, iban: e.target.value } }))}
-                />
-              </label>
-            </div>
-            <div className="pv-kv-row" style={{ marginTop: 10 }}>
-              <span>Payment Gateway Status</span>
-              <span className={`pv-status-chip ${app.merchant.status.toLowerCase().replace(/\s+/g, "-")}`}>
-                {app.merchant.status} {app.merchant.reference ? `(${app.merchant.reference})` : ""}
-              </span>
-            </div>
-            <div className="pv-sim-row">
-              <small>Prototype Gateway Simulation:</small>
-              {(["Approved", "Pending Verification", "Rejected"] as MerchantStatus[]).map((st) => (
-                <button key={st} type="button" onClick={() => setMerchantStatus(st)}>
-                  {st}
-                </button>
-              ))}
-            </div>
-          </section>
-
           <label className="pv-checkbox">
             <input
               type="checkbox"
@@ -1265,9 +1504,13 @@ export default function PartnerVenueModule({
       {onboardingStep === "pv-activated" && (
         <div className="pv-success-panel">
           <span className="pv-success-icon"><CheckIcon /></span>
-          <p className="pv-eyebrow">VENUE LIVE</p>
-          <h1>Welcome to Meetvoy Partner Venues!</h1>
-          <p>{app.aboutBusiness.publicName} is now live and selectable in Create Plan.</p>
+          <p className="pv-eyebrow">{app.merchant.status === "Approved" ? "VENUE LIVE" : "ONBOARDING APPROVED"}</p>
+          <h1>{app.merchant.status === "Approved" ? "Welcome to Meetvoy Partner Venues!" : "You're Onboarded!"}</h1>
+          <p>
+            {app.merchant.status === "Approved"
+              ? `${app.aboutBusiness.publicName} is now live and selectable in Create Plan.`
+              : `${app.aboutBusiness.publicName} is approved! Complete Merchant KYC in your Merchant Profile to activate your venue.`}
+          </p>
           <div className="pv-action-stack">
             <button type="button" className="pv-primary-btn" onClick={() => setPerspective("owner")}>Open Partner Venue Dashboard</button>
             <button type="button" className="pv-outline-btn" onClick={onExitToMember}>Return to Member Profile</button>
