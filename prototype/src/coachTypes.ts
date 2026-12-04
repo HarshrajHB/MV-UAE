@@ -125,6 +125,26 @@ export type CoachPricingRate = {
   unit: PricingUnit;
 };
 
+export type CoachOfferOption = "free_first" | "discount" | "package";
+
+export type CoachMemberOffer = {
+  offerTypes: CoachOfferOption[];
+  discountPercent: number;
+  summary: string;
+};
+
+export const formatCoachOffer = (offer?: CoachMemberOffer): string => {
+  if (!offer || !offer.offerTypes.length) {
+    return offer?.summary?.trim() || "";
+  }
+  if (offer.summary.trim()) return offer.summary.trim();
+  const parts: string[] = [];
+  if (offer.offerTypes.includes("free_first")) parts.push("Free First Session");
+  if (offer.offerTypes.includes("discount")) parts.push(`${offer.discountPercent || 10}% Off`);
+  if (offer.offerTypes.includes("package")) parts.push("Package Deal");
+  return parts.join(" + ");
+};
+
 export type CoachProfile = {
   id: string;
   name: string;
@@ -146,6 +166,7 @@ export type CoachProfile = {
   availability: CoachDayAvailability[];
   pricing: CoachPricingRate[];
   indicativePrice: number;
+  memberOffer?: CoachMemberOffer;
   status: CoachProfileStatus;
   isUserSubmitted?: boolean;
 };
@@ -165,6 +186,7 @@ export type CoachApplication = {
   languages: string[];
   categories: CoachCategory[];
   disciplines: string[];
+  memberOffer?: CoachMemberOffer;
   docs: CoachDocItem[];
   declarationAccepted: boolean;
   // Secondary Setup (CO-06 to CO-13)
@@ -721,6 +743,11 @@ export const seedCoachApplication = (
   languages: ["English", "Hindi"],
   categories: ["Sports", "Fitness"],
   disciplines: ["Padel", "HYROX"],
+  memberOffer: {
+    offerTypes: ["free_first"],
+    discountPercent: 10,
+    summary: "",
+  },
   docs: defaultCoachDocs(),
   declarationAccepted: false,
   merchant: {

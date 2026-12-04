@@ -14,6 +14,7 @@ import {
   COACH_AREAS,
   COACH_DISCIPLINES,
   COACH_PARTNER_VENUES,
+  formatCoachOffer,
   type CoachCategory,
   type CoachModuleState,
   type CoachProfile,
@@ -615,6 +616,7 @@ export default function MemberCoachViews({
           <div>
             <strong>{selectedCoach.name}</strong>
             <small>Indicative rate from AED {selectedCoach.indicativePrice}</small>
+            {formatCoachOffer(selectedCoach.memberOffer) && <small style={{ color: "#a51a4d", fontWeight: 700, display: "block" }}>{formatCoachOffer(selectedCoach.memberOffer)}</small>}
           </div>
         </div>
         <div className="co-form">
@@ -973,6 +975,7 @@ export default function MemberCoachViews({
                 <div className="co-badge-row" style={{ margin: "4px 0" }}>
                   {c.verified && <span className="co-status-chip active">Verified</span>}
                   {c.certified && <span className="co-status-chip active">Certified</span>}
+                  {formatCoachOffer(c.memberOffer) && <span className="co-status-chip offer">{formatCoachOffer(c.memberOffer)}</span>}
                 </div>
                 <small className="co-muted">
                   {c.mode} {c.preferredAreas[0] ? `· ${c.preferredAreas[0]}` : ""}

@@ -13,11 +13,13 @@ import { BottomSheet, KeyboardInput, KeyboardTextarea, useKeyboard } from "./mob
 import {
   defaultOpeningSchedule,
   formatOpeningHours,
+  formatPartnerOffer,
   isValidPhoneWithCountryCode,
   PARTNER_SUBCATEGORIES,
   type DayOpeningHours,
   type MerchantStatus,
   type PartnerCategory,
+  type PartnerOfferOption,
   type PartnerPrototypeState,
   type PartnerTransaction,
   type PartnerVenue,
@@ -218,7 +220,8 @@ export default function PartnerVenueModule({
       website: app.aboutBusiness.website || undefined,
       openingHours: app.aboutBusiness.openingHours || "Daily · 08:00 – 22:00",
       openingSchedule: app.aboutBusiness.openingSchedule || defaultOpeningSchedule(),
-      benefit: "10% Meetvoy Discount",
+      benefit: formatPartnerOffer(app.memberOffer),
+      memberOffer: app.memberOffer,
       active: merchantDone,
       isUserSubmitted: true,
     };
@@ -1327,6 +1330,86 @@ export default function PartnerVenueModule({
                 placeholder="hello@yourvenue.ae"
               />
             </label>
+
+            <div className="pv-offer-section">
+              <div className="pv-offer-head">
+                <strong>What offer do you want to provide?</strong>
+                <small>Choose perks to attract Meetvoy members when they plan meetups at your venue.</small>
+              </div>
+              <div className="pv-offer-list">
+                {(
+                  [
+                    { id: "discount", title: "Additional Discount", desc: "Offer 10% standard or extra % off member bills" },
+                    { id: "package", title: "Package / Bundle Deal", desc: "e.g. 2-for-1 court hour or group combo" },
+                    { id: "first_visit", title: "Free First-Visit Perk", desc: "e.g. Complimentary welcome drink or trial pass" },
+                  ] as { id: PartnerOfferOption; title: string; desc: string }[]
+                ).map((opt) => {
+                  const currentOffer = app.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" };
+                  const selected = currentOffer.offerTypes.includes(opt.id);
+                  return (
+                    <div key={opt.id} className={`pv-offer-card ${selected ? "selected" : ""}`}>
+                      <button
+                        type="button"
+                        className="pv-offer-toggle"
+                        onClick={() =>
+                          updateApp((o) => {
+                            const prev = o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" };
+                            const nextTypes = prev.offerTypes.includes(opt.id)
+                              ? prev.offerTypes.filter((t) => t !== opt.id)
+                              : [...prev.offerTypes, opt.id];
+                            return { ...o, memberOffer: { ...prev, offerTypes: nextTypes.length ? nextTypes : [opt.id] } };
+                          })
+                        }
+                      >
+                        <span className="pv-offer-check">{selected ? <CheckIcon /> : null}</span>
+                        <span className="pv-offer-copy">
+                          <strong>{opt.title}</strong>
+                          <small>{opt.desc}</small>
+                        </span>
+                      </button>
+                      {opt.id === "discount" && selected && (
+                        <div className="pv-offer-pills">
+                          {[10, 15, 20].map((pct) => (
+                            <button
+                              key={pct}
+                              type="button"
+                              className={currentOffer.discountPercent === pct ? "active" : ""}
+                              onClick={() =>
+                                updateApp((o) => ({
+                                  ...o,
+                                  memberOffer: {
+                                    ...(o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" }),
+                                    discountPercent: pct,
+                                  },
+                                }))
+                              }
+                            >
+                              {pct}%{pct === 10 ? " (Standard)" : ""}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <label className="pv-field">
+                Offer summary (shown to members)
+                <KeyboardInput
+                  value={app.memberOffer?.summary || ""}
+                  onChange={(e) =>
+                    updateApp((o) => ({
+                      ...o,
+                      memberOffer: {
+                        ...(o.memberOffer || { offerTypes: ["discount"], discountPercent: 10, summary: "" }),
+                        summary: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. 15% off court bookings + free welcome drink"
+                />
+              </label>
+            </div>
           </div>
 
           {screenNode && createPortal(

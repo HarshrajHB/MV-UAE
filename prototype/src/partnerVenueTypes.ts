@@ -108,6 +108,26 @@ export const formatOpeningHours = (schedule: DayOpeningHours[]): string => {
   return `${openDays.length} days open · ${openDays[0].day.slice(0, 3)} ${openDays[0].from}–${openDays[0].till}`;
 };
 
+export type PartnerOfferOption = "discount" | "package" | "first_visit";
+
+export type PartnerMemberOffer = {
+  offerTypes: PartnerOfferOption[];
+  discountPercent: number;
+  summary: string;
+};
+
+export const formatPartnerOffer = (offer?: PartnerMemberOffer, fallbackBenefit?: string): string => {
+  if (!offer || !offer.offerTypes.length) {
+    return offer?.summary?.trim() || fallbackBenefit || "10% Meetvoy Discount";
+  }
+  if (offer.summary.trim()) return offer.summary.trim();
+  const parts: string[] = [];
+  if (offer.offerTypes.includes("discount")) parts.push(`${offer.discountPercent || 10}% Off`);
+  if (offer.offerTypes.includes("first_visit")) parts.push("Free First-Visit Perk");
+  if (offer.offerTypes.includes("package")) parts.push("Package / Bundle Deal");
+  return parts.join(" + ") || fallbackBenefit || "10% Meetvoy Discount";
+};
+
 export type PartnerVenue = {
   id: string;
   name: string;
@@ -125,6 +145,7 @@ export type PartnerVenue = {
   coverPhoto?: string;
   shortDescription?: string;
   benefit: string;
+  memberOffer?: PartnerMemberOffer;
   active: boolean;
   isUserSubmitted?: boolean;
   unavailability?: VenueUnavailability;
@@ -200,6 +221,7 @@ export type PartnerApplication = {
     country: string;
     currency: string;
   };
+  memberOffer?: PartnerMemberOffer;
   agreementAccepted: boolean;
 };
 
@@ -520,6 +542,11 @@ export const seedPartnerApplication = (
     iban: "AE07 0331 2345 6789 0123 456",
     country: "United Arab Emirates",
     currency: "AED",
+  },
+  memberOffer: {
+    offerTypes: ["discount"],
+    discountPercent: 10,
+    summary: "",
   },
   agreementAccepted: false,
 });

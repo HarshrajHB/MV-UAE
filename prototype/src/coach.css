@@ -127,3 +127,19 @@
 .co-sim-row button{padding:6px 10px;border:1px solid #dfcad1;border-radius:8px;background:#f2e4ea;color:#3b091d;font:700 10px Jakarta,Arial,sans-serif;cursor:pointer}
 .co-doc-actions{display:flex;gap:8px}
 .co-sheet{display:grid;gap:10px;padding-bottom:16px}
+
+.co-offer-section{display:grid;gap:10px;margin-top:4px;padding:14px;border:1px solid #eadfe1;border-radius:16px;background:#fff}
+.co-offer-head strong{display:block;font-size:14px;color:#3b091d}
+.co-offer-head small{display:block;margin-top:2px;font-size:12px;color:#795661;line-height:1.35}
+.co-offer-list{display:grid;gap:8px}
+.co-offer-card{border:1px solid #eadfe1;border-radius:14px;background:#faf7f3;padding:10px 12px;display:grid;gap:8px}
+.co-offer-card.selected{border-color:#a51a4d;background:#fdf6f8}
+.co-offer-toggle{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:transparent;padding:0;text-align:left;color:#3b091d;cursor:pointer}
+.co-offer-check{width:20px;height:20px;border-radius:6px;border:1.5px solid #c9b3ba;display:grid;place-items:center;flex:none;margin-top:2px;background:#fff;color:#fff}
+.co-offer-card.selected .co-offer-check{background:#a51a4d;border-color:#a51a4d}
+.co-offer-copy strong{display:block;font-size:13px;font-weight:700}
+.co-offer-copy small{display:block;font-size:11px;color:#795661;margin-top:1px}
+.co-offer-pills{display:flex;flex-wrap:wrap;gap:6px;padding-left:30px}
+.co-offer-pills button{border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.co-offer-pills button.active{background:#3b091d;border-color:#3b091d;color:#fff}
+.co-status-chip.offer{background:#fdf0f4;color:#a51a4d;border:1px solid #ecc6d3}

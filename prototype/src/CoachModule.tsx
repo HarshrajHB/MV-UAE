@@ -18,6 +18,7 @@ import {
   type CoachCategory,
   type CoachMerchantStatus,
   type CoachModuleState,
+  type CoachOfferOption,
   type CoachPricingRate,
   type CoachProfile,
   type CoachSession,
@@ -188,6 +189,7 @@ export default function CoachModule({
       availability: app.availability,
       pricing: app.pricing,
       indicativePrice: app.pricing[0]?.price || 100,
+      memberOffer: app.memberOffer,
       status: "Active",
       isUserSubmitted: true,
     };
@@ -1704,6 +1706,86 @@ export default function CoachModule({
                 </div>
               </div>
             ))}
+
+            <div className="co-offer-section">
+              <div className="co-offer-head">
+                <strong>What offer do you want to provide?</strong>
+                <small>Stand out to Meetvoy members discovering coaches for the first time.</small>
+              </div>
+              <div className="co-offer-list">
+                {(
+                  [
+                    { id: "free_first", title: "Free First Session", desc: "Complimentary 30-min trial or assessment" },
+                    { id: "discount", title: "Additional Member Discount", desc: "Offer extra % off for Meetvoy members" },
+                    { id: "package", title: "Package Deal", desc: "e.g. 5-Session Bundle or Buy 4 Get 1 Free" },
+                  ] as { id: CoachOfferOption; title: string; desc: string }[]
+                ).map((opt) => {
+                  const currentOffer = app.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" };
+                  const selected = currentOffer.offerTypes.includes(opt.id);
+                  return (
+                    <div key={opt.id} className={`co-offer-card ${selected ? "selected" : ""}`}>
+                      <button
+                        type="button"
+                        className="co-offer-toggle"
+                        onClick={() =>
+                          updateApp((o) => {
+                            const prev = o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" };
+                            const nextTypes = prev.offerTypes.includes(opt.id)
+                              ? prev.offerTypes.filter((t) => t !== opt.id)
+                              : [...prev.offerTypes, opt.id];
+                            return { ...o, memberOffer: { ...prev, offerTypes: nextTypes } };
+                          })
+                        }
+                      >
+                        <span className="co-offer-check">{selected ? <CheckIcon /> : null}</span>
+                        <span className="co-offer-copy">
+                          <strong>{opt.title}</strong>
+                          <small>{opt.desc}</small>
+                        </span>
+                      </button>
+                      {opt.id === "discount" && selected && (
+                        <div className="co-offer-pills">
+                          {[10, 15, 20].map((pct) => (
+                            <button
+                              key={pct}
+                              type="button"
+                              className={currentOffer.discountPercent === pct ? "active" : ""}
+                              onClick={() =>
+                                updateApp((o) => ({
+                                  ...o,
+                                  memberOffer: {
+                                    ...(o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" }),
+                                    discountPercent: pct,
+                                  },
+                                }))
+                              }
+                            >
+                              {pct}% Off
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <label className="co-field">
+                Offer details (shown on your coach profile)
+                <KeyboardInput
+                  value={app.memberOffer?.summary || ""}
+                  onChange={(e) =>
+                    updateApp((o) => ({
+                      ...o,
+                      memberOffer: {
+                        ...(o.memberOffer || { offerTypes: ["free_first"], discountPercent: 10, summary: "" }),
+                        summary: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Free first 30-min assessment + 15% off 5-session pack"
+                />
+              </label>
+            </div>
           </div>
           {screenNode && createPortal(
             <div className="co-dock">

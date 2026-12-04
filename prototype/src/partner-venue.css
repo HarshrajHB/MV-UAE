@@ -262,3 +262,18 @@
 
 .pv-cover-preview{display:grid;gap:6px;margin-bottom:10px}
 .pv-cover-preview img{width:100%;height:124px;border-radius:12px;object-fit:cover;background:#f2e4ea}
+
+.pv-offer-section{display:grid;gap:10px;margin-top:4px;padding:14px;border:1px solid #eadfe1;border-radius:16px;background:#fff}
+.pv-offer-head strong{display:block;font-size:14px;color:#3b091d}
+.pv-offer-head small{display:block;margin-top:2px;font-size:12px;color:#795661;line-height:1.35}
+.pv-offer-list{display:grid;gap:8px}
+.pv-offer-card{border:1px solid #eadfe1;border-radius:14px;background:#faf7f3;padding:10px 12px;display:grid;gap:8px}
+.pv-offer-card.selected{border-color:#a51a4d;background:#fdf6f8}
+.pv-offer-toggle{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:transparent;padding:0;text-align:left;color:#3b091d;cursor:pointer}
+.pv-offer-check{width:20px;height:20px;border-radius:6px;border:1.5px solid #c9b3ba;display:grid;place-items:center;flex:none;margin-top:2px;background:#fff;color:#fff}
+.pv-offer-card.selected .pv-offer-check{background:#a51a4d;border-color:#a51a4d}
+.pv-offer-copy strong{display:block;font-size:13px;font-weight:700}
+.pv-offer-copy small{display:block;font-size:11px;color:#795661;margin-top:1px}
+.pv-offer-pills{display:flex;flex-wrap:wrap;gap:6px;padding-left:30px}
+.pv-offer-pills button{border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.pv-offer-pills button.active{background:#3b091d;border-color:#3b091d;color:#fff}
