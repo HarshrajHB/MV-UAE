@@ -16,6 +16,8 @@ import {
   isValidPhoneWithCountryCode,
   PARTNER_CATEGORIES,
   PARTNER_SUBCATEGORIES,
+  PV_CORRECTION_ITEMS,
+  PV_MAP_PINS,
   type DayOpeningHours,
   type MerchantStatus,
   type PartnerCategory,
@@ -73,6 +75,7 @@ export default function PartnerVenueModule({
   // Admin & Dashboard modals/sheets
   const [sheet, setSheet] = useState<"" | "admin-request-info" | "admin-reject" | "txn-detail">("");
   const [adminNote, setAdminNote] = useState("");
+  const [adminCorrectionFields, setAdminCorrectionFields] = useState<string[]>([]);
   const [selectedTxn, setSelectedTxn] = useState<PartnerTransaction | null>(null);
   const [editingInfo, setEditingInfo] = useState(false);
   const [legalReviewPending, setLegalReviewPending] = useState(false);
@@ -312,8 +315,8 @@ export default function PartnerVenueModule({
           >
             <CheckIcon /> {app.status === "Active" ? "Already Active" : "Approve & Activate Partner Venue"}
           </button>
-          <button type="button" className="pv-outline-btn" onClick={() => { setAdminNote(""); setSheet("admin-request-info"); }}>
-            Request Additional Information
+          <button type="button" className="pv-outline-btn" onClick={() => { setAdminNote(""); setAdminCorrectionFields([]); setSheet("admin-request-info"); }}>
+            Request Correction
           </button>
           <button type="button" className="pv-danger-outline-btn" onClick={() => { setAdminNote(""); setSheet("admin-reject"); }}>
             Reject Application
@@ -328,27 +331,52 @@ export default function PartnerVenueModule({
         <BottomSheet
           open={sheet === "admin-request-info" || sheet === "admin-reject"}
           onOpenChange={(open) => !open && setSheet("")}
-          title={sheet === "admin-reject" ? "Reject Application" : "Request Additional Info"}
-          description="Send feedback to the Partner Venue applicant"
+          title={sheet === "admin-reject" ? "Reject Application" : "Request Correction"}
+          description="Send feedback and highlight items that need fixing"
         >
           <div className="pv-sheet">
+            {sheet === "admin-request-info" && (
+              <div className="pv-field">
+                <span>What needs correction?</span>
+                <div className="pv-chip-row" style={{ marginBottom: 0 }}>
+                  {PV_CORRECTION_ITEMS.map((item) => {
+                    const active = adminCorrectionFields.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        className={active ? "active" : ""}
+                        onClick={() =>
+                          setAdminCorrectionFields((old) =>
+                            active ? old.filter((x) => x !== item) : [...old, item]
+                          )
+                        }
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <label className="pv-field">
-              Reason / Note
-              <KeyboardTextarea rows={3} value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="Specify what needs to be updated..." />
+              Admin Remark
+              <KeyboardTextarea rows={3} value={adminNote} onChange={(e) => setAdminNote(e.target.value)} placeholder="Specify what needs to be updated or re-uploaded..." />
             </label>
             <button
               type="button"
               className="pv-primary-btn"
               onClick={() => {
                 const status = sheet === "admin-reject" ? "Rejected" : "Additional Information Required";
-                const note = adminNote.trim() || (sheet === "admin-reject" ? "Application did not meet criteria." : "Please upload a clearer trade licence.");
-                updateApp((old) => ({ ...old, status, adminNote: note }));
+                const note = adminNote.trim() || (sheet === "admin-reject" ? "Application did not meet criteria." : "Please review the flagged items and re-submit.");
+                const flagged = sheet === "admin-reject" ? [] : (adminCorrectionFields.length ? adminCorrectionFields : ["Trade Licence"]);
+                updateApp((old) => ({ ...old, status, adminNote: note, correctionFields: flagged }));
                 setSheet("");
                 setNotice(`Application marked: ${status}`);
-                onNotify(`Partner Venue update: ${status} — ${note}`, "member");
+                onNotify(`Action needed on Partner Venue: ${note}`, "member");
               }}
             >
-              Confirm {sheet === "admin-reject" ? "Rejection" : "Request"}
+              Confirm {sheet === "admin-reject" ? "Rejection" : "Correction Request"}
             </button>
           </div>
         </BottomSheet>
@@ -1117,6 +1145,10 @@ export default function PartnerVenueModule({
       setError("Booking Contact Number must include a country code (e.g. +971 50 000 0101).");
       return;
     }
+    if (!isValidPhoneWithCountryCode(app.aboutBusiness.contactNumber)) {
+      setError("Management / Personal Contact Number must include a country code (e.g. +971 50 000 0102).");
+      return;
+    }
     if (!app.aboutBusiness.email.trim() || !app.aboutBusiness.email.includes("@")) {
       setError("Enter a valid Official Business Email.");
       return;
@@ -1145,7 +1177,7 @@ export default function PartnerVenueModule({
       setError("Please agree to Meetvoy's Partner Terms & 10% Member Discount.");
       return;
     }
-    updateApp((o) => ({ ...o, status: "Under Review", adminNote: undefined }));
+    updateApp((o) => ({ ...o, status: "Under Review", adminNote: undefined, correctionFields: [] }));
     setOnboardingStep("pv-status");
     onNotify("Partner Venue application submitted for Meetvoy Admin approval.", "admin");
   };
@@ -1241,6 +1273,18 @@ export default function PartnerVenueModule({
             <h1>Tell us about your venue</h1>
             <p>Quick screening details. No documents needed yet.</p>
           </div>
+
+          {app.status === "Additional Information Required" && (
+            <div className="pv-correction-banner" role="alert">
+              <strong>Correction Requested by Admin</strong>
+              {app.adminNote && <p>{app.adminNote}</p>}
+              {(app.correctionFields?.length || 0) > 0 && (
+                <div className="pv-correction-tags">
+                  {app.correctionFields!.map((f) => <span key={f}>{f}</span>)}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="pv-verified-pill">
             <CheckIcon /> Using your Meetvoy profile: {app.aboutYou.fullName} · {app.aboutYou.mobile}
@@ -1372,14 +1416,29 @@ export default function PartnerVenueModule({
               </div>
             )}
 
-            <label className="pv-field">
-              Area
+            <div className={`pv-field ${app.status === "Additional Information Required" && app.correctionFields?.includes("Venue Name & Location") ? "pv-field-flagged" : ""}`}>
+              <span>Venue Location (Map Selection)</span>
+              <div className="pv-area-map" role="group" aria-label="Select your venue area on map">
+                <span className="pv-map-water" aria-hidden="true" />
+                <span className="pv-map-road" aria-hidden="true" />
+                {PV_MAP_PINS.map((pin) => (
+                  <button
+                    key={pin.name}
+                    type="button"
+                    style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
+                    className={`pv-map-pin ${app.locationInfo.area === pin.name ? "selected" : ""}`}
+                    onClick={() => updateApp((o) => ({ ...o, locationInfo: { ...o.locationInfo, area: pin.name } }))}
+                  >
+                    <i>●</i><span>{pin.short}</span>
+                  </button>
+                ))}
+              </div>
               <KeyboardInput
                 value={app.locationInfo.area}
                 onChange={(e) => updateApp((o) => ({ ...o, locationInfo: { ...o.locationInfo, area: e.target.value } }))}
-                placeholder="e.g. JLT Cluster D"
+                placeholder="Tap a pin above or type exact area (e.g. JLT Cluster D)"
               />
-            </label>
+            </div>
 
             <label className="pv-field">
               Full Address
@@ -1398,13 +1457,23 @@ export default function PartnerVenueModule({
               </button>
             </div>
 
-            <label className="pv-field">
-              Booking Contact Number
+            <label className={`pv-field ${app.status === "Additional Information Required" && app.correctionFields?.includes("Booking / Management Contact") ? "pv-field-flagged" : ""}`}>
+              Booking Contact Number (Shown on Member Plans)
               <KeyboardInput
                 value={app.aboutBusiness.bookingContact}
                 onChange={(e) => updateApp((o) => ({ ...o, aboutBusiness: { ...o.aboutBusiness, bookingContact: e.target.value } }))}
                 placeholder="+971 50 000 0101"
               />
+            </label>
+
+            <label className={`pv-field ${app.status === "Additional Information Required" && app.correctionFields?.includes("Booking / Management Contact") ? "pv-field-flagged" : ""}`}>
+              Management / Personal Contact Number (Private · Admin Only)
+              <KeyboardInput
+                value={app.aboutBusiness.contactNumber}
+                onChange={(e) => updateApp((o) => ({ ...o, aboutBusiness: { ...o.aboutBusiness, contactNumber: e.target.value } }))}
+                placeholder="+971 50 000 0102"
+              />
+              <small className="pv-muted">Never shown to members. Used only by Meetvoy Admin.</small>
             </label>
 
             <label className="pv-field">
@@ -1444,8 +1513,19 @@ export default function PartnerVenueModule({
         <>
           <div className="pv-intro">
             <p className="pv-eyebrow">APPLICATION STATUS</p>
-            <h1>{app.status}</h1>
-            {app.adminNote && <p className="pv-error">{app.adminNote}</p>}
+            <h1>{app.status === "Additional Information Required" ? "Correction Requested" : app.status}</h1>
+            {app.status === "Additional Information Required" && (
+              <div className="pv-correction-banner" role="alert">
+                <strong>Admin Remark</strong>
+                {app.adminNote && <p>{app.adminNote}</p>}
+                {(app.correctionFields?.length || 0) > 0 && (
+                  <div className="pv-correction-tags">
+                    {app.correctionFields!.map((f) => <span key={f}>{f}</span>)}
+                  </div>
+                )}
+              </div>
+            )}
+            {app.status !== "Additional Information Required" && app.adminNote && <p className="pv-error">{app.adminNote}</p>}
           </div>
 
           <ol className="pv-timeline">
@@ -1460,6 +1540,18 @@ export default function PartnerVenueModule({
           </ol>
 
           <div className="pv-action-stack">
+            {app.status === "Additional Information Required" && (
+              <button
+                type="button"
+                className="pv-primary-btn"
+                onClick={() => {
+                  const stage1Flagged = app.correctionFields?.some((f) => f === "Venue Name & Location" || f === "Booking / Management Contact");
+                  setOnboardingStep(stage1Flagged ? "pv-stage1" : "pv-stage2");
+                }}
+              >
+                Fix &amp; Resubmit Application
+              </button>
+            )}
             <button type="button" className="pv-soft-btn" onClick={() => setPerspective("admin")}>
               Open Admin Simulation to Approve <ChevronRightIcon />
             </button>
@@ -1481,9 +1573,21 @@ export default function PartnerVenueModule({
             <p>Submit your Trade Licence for Meetvoy Admin approval. You can complete Merchant KYC in your Profile afterward.</p>
           </div>
 
+          {app.status === "Additional Information Required" && (
+            <div className="pv-correction-banner" role="alert">
+              <strong>Correction Requested by Admin</strong>
+              {app.adminNote && <p>{app.adminNote}</p>}
+              {(app.correctionFields?.length || 0) > 0 && (
+                <div className="pv-correction-tags">
+                  {app.correctionFields!.map((f) => <span key={f}>{f}</span>)}
+                </div>
+              )}
+            </div>
+          )}
+
           <section className="pv-card">
             <h2>1. Business Verification (Multiple Documents)</h2>
-            <div className="pv-doc-card">
+            <div className={`pv-doc-card ${app.status === "Additional Information Required" && app.correctionFields?.includes("Trade Licence") ? "pv-field-flagged" : ""}`}>
               <div>
                 <strong>Trade Licence (PDF / Image) *</strong>
                 <small>{app.docs.tradeLicence.uploaded ? `${app.docs.tradeLicence.fileName} ✓` : "Required to verify business registration"}</small>

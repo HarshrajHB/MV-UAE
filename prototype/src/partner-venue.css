@@ -277,3 +277,18 @@
 .pv-offer-pills{display:flex;flex-wrap:wrap;gap:6px;padding-left:30px}
 .pv-offer-pills button{border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer}
 .pv-offer-pills button.active{background:#3b091d;border-color:#3b091d;color:#fff}
+
+.pv-area-map{position:relative;height:184px;margin:4px 0 8px;border:1px solid #dfcad1;border-radius:16px;background:radial-gradient(circle at 22% 30%,#eef4f7 0%,#f7f3ee 58%,#efe6ea 100%);overflow:hidden}
+.pv-map-water{position:absolute;left:-14%;top:0;width:36%;height:100%;background:linear-gradient(145deg,#d8eaf2,#e9f3f7);border-right:2px solid #fff;transform:skewX(-12deg)}
+.pv-map-road{position:absolute;left:18%;top:12%;width:72%;height:4px;background:#fff;box-shadow:0 36px 0 #fff,0 76px 0 #fff;transform:rotate(-16deg);opacity:.85}
+.pv-map-pin{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;font:700 11px Jakarta,Arial,sans-serif;box-shadow:0 3px 10px rgba(59,9,29,.12);cursor:pointer;white-space:nowrap}
+.pv-map-pin i{font-style:normal;color:#a51a4d;font-size:10px;line-height:1}
+.pv-map-pin.selected{background:#a51a4d;border-color:#a51a4d;color:#fff;z-index:2;transform:translate(-50%,-50%) scale(1.06)}
+.pv-map-pin.selected i{color:#fff}
+
+.pv-correction-banner{display:grid;gap:6px;margin-bottom:14px;padding:12px 14px;border:1px solid #e7b5c6;border-radius:14px;background:#fdf0f4;color:#3b091d}
+.pv-correction-banner strong{font-size:13px;color:#a51a4d}
+.pv-correction-banner p{margin:0;font-size:13px;line-height:1.4}
+.pv-correction-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pv-correction-tags span{padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #ecc6d3;color:#a51a4d;font-size:11px;font-weight:700}
+.pv-field-flagged{padding:10px;border:1.5px solid #a51a4d !important;border-radius:14px;background:#fdf6f8}

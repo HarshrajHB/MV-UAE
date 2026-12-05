@@ -210,6 +210,7 @@ export type DocUpload = {
 export type PartnerApplication = {
   status: VenueApplicationStatus;
   adminNote?: string;
+  correctionFields?: string[];
   aboutYou: {
     fullName: string;
     mobile: string;
@@ -261,6 +262,24 @@ export type PartnerApplication = {
   memberOffer?: PartnerMemberOffer;
   agreementAccepted: boolean;
 };
+
+export const PV_CORRECTION_ITEMS = [
+  "Venue Name & Location",
+  "Booking / Management Contact",
+  "Trade Licence",
+  "Ownership / Authorization",
+  "Tax Registration",
+] as const;
+
+export const PV_MAP_PINS = [
+  { name: "Jumeirah Lakes Towers", short: "JLT", x: 24, y: 58 },
+  { name: "Dubai Marina", short: "Marina", x: 14, y: 66 },
+  { name: "Jumeirah", short: "Jumeirah", x: 42, y: 42 },
+  { name: "Al Quoz", short: "Al Quoz", x: 52, y: 54 },
+  { name: "Downtown Dubai", short: "Downtown", x: 64, y: 36 },
+  { name: "Business Bay", short: "Business Bay", x: 62, y: 48 },
+  { name: "DIFC", short: "DIFC", x: 74, y: 28 },
+];
 
 export type PartnerPrototypeState = {
   venues: PartnerVenue[];
