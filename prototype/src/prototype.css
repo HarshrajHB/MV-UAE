@@ -5910,3 +5910,28 @@
 .profile-review-top strong{color:#3b091d;font-size:13px}
 .profile-review-tag{display:inline-block;width:fit-content;padding:2px 8px;border-radius:999px;background:#fdf0f4;color:#a51a4d;font-style:normal;font-size:11px;font-weight:700}
 .profile-review-item p{margin:2px 0 0;font-size:13px;line-height:1.4;color:#3b091d}
+
+.inv-page{display:grid;gap:14px;padding-bottom:24px}
+.inv-filter-row{display:flex;gap:6px;flex-wrap:wrap}
+.inv-filter-row button{padding:7px 12px;border:1px solid #dfcad1;border-radius:999px;background:#fff;color:#3b091d;font:700 12px Jakarta,Arial,sans-serif;cursor:pointer}
+.inv-filter-row button.active{background:#3b091d;border-color:#3b091d;color:#fff}
+.inv-detail-card{display:grid;gap:8px;padding:16px;border:1.5px solid #ecc6d3;border-radius:18px;background:#fff}
+.inv-detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inv-detail-top strong{font:700 13px Jakarta,Arial,sans-serif;color:#a51a4d;letter-spacing:.04em}
+.inv-paid-pill{padding:3px 9px;border-radius:999px;background:#eaf7ee;color:#1d7a46;font:700 11px Jakarta,Arial,sans-serif}
+.inv-detail-card h2{margin:0;font:700 20px/1.2 Blinker,Jakarta,sans-serif;color:#3b091d}
+.inv-meta{font-size:12px;color:#795661}
+.inv-breakdown{display:grid;gap:7px;margin:4px 0;padding-top:10px;border-top:1px solid #f2e8eb;font-size:13px;color:#3b091d}
+.inv-breakdown>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inv-breakdown .inv-discount{color:#a51a4d}
+.inv-breakdown .inv-total{padding-top:8px;border-top:1px solid #eadfe1;font-size:15px}
+.inv-download-btn{padding:10px 14px;border:1px solid #ecc6d3;border-radius:12px;background:#fdf0f4;color:#a51a4d;font:700 13px Jakarta,Arial,sans-serif;cursor:pointer}
+.inv-download-note{margin:0;font-size:12px;font-weight:600;color:#1d7a46;text-align:center}
+.inv-list-section{display:grid;gap:8px}
+.inv-list{display:grid;gap:8px}
+.inv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border:1px solid #eadfe1;border-radius:16px;background:#fff;text-align:left;color:#3b091d;cursor:pointer}
+.inv-row.selected{border-color:#a51a4d;background:#fdf6f8}
+.inv-row>span{display:grid;gap:2px;min-width:0}
+.inv-row strong{font:700 14px/1.2 Jakarta,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-row small{font-size:12px;color:#795661}
+.inv-row>b{display:inline-flex;align-items:center;gap:4px;font:700 14px Jakarta,Arial,sans-serif;color:#3b091d;white-space:nowrap}

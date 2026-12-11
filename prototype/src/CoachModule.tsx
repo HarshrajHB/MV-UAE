@@ -1535,21 +1535,34 @@ export default function CoachModule({
           )}
         </section>
 
-        {/* 5. Recent Transactions */}
+        {/* 5. Recent Transactions & Invoices */}
         <section className="co-section">
-          <h2>Recent Transactions</h2>
+          <h2>Invoices &amp; Transactions</h2>
           {paidTxns.length ? (
-            paidTxns.map((t) => (
+            paidTxns.map((t, idx) => (
               <div key={t.id} className="co-card">
                 <div className="co-card-top">
-                  <strong>{t.ref} · {t.memberName}</strong>
+                  <strong>INV-CO-{1040 + idx} · {t.memberName}</strong>
                   <span className="co-status-chip active">{t.status}</span>
                 </div>
-                <p className="co-muted">{t.title} · AED {t.finalAmount.toFixed(2)}</p>
+                <p className="co-muted">{t.title} · Ref {t.ref} · {new Date(t.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
+                <div className="co-kv-list" style={{ marginTop: 8 }}>
+                  <div><span>Session Fee</span><strong>AED {t.originalAmount.toFixed(2)}</strong></div>
+                  {t.discountAmount > 0 && <div><span>Close Buddy Discount</span><strong>−AED {t.discountAmount.toFixed(2)}</strong></div>}
+                  <div><span>Total Paid</span><strong>AED {t.finalAmount.toFixed(2)}</strong></div>
+                </div>
+                <button
+                  type="button"
+                  className="co-outline-btn"
+                  style={{ marginTop: 8 }}
+                  onClick={() => setNotice(`Downloaded INV-CO-${1040 + idx}.pdf (prototype)`)}
+                >
+                  Download PDF Invoice
+                </button>
               </div>
             ))
           ) : (
-            <p className="co-empty">Completed coaching payments will appear here.</p>
+            <p className="co-empty">Completed coaching invoices will appear here.</p>
           )}
         </section>
 

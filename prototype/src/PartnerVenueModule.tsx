@@ -1098,19 +1098,31 @@ export default function PartnerVenueModule({
         <BottomSheet
           open={sheet === "txn-detail" && Boolean(selectedTxn)}
           onOpenChange={(o) => !o && setSheet("")}
-          title={selectedTxn?.transactionRef || "Transaction Details"}
+          title={selectedTxn?.transactionRef ? `Invoice · ${selectedTxn.transactionRef}` : "Invoice Details"}
           description={selectedTxn?.planTitle}
         >
           {selectedTxn && (
             <div className="pv-sheet">
               <div className="pv-kv-card">
+                <div><span>Invoice No</span><strong>INV-PV-{selectedTxn.transactionRef || "1024"}</strong></div>
                 <div><span>Member</span><strong>{selectedTxn.memberName}</strong></div>
+                <div><span>Date</span><strong>{new Date(selectedTxn.paidAt || selectedTxn.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</strong></div>
                 <div><span>Original Bill</span><strong>AED {selectedTxn.originalAmount.toFixed(2)}</strong></div>
                 <div><span>10% Meetvoy Discount</span><strong>−AED {selectedTxn.discountAmount.toFixed(2)}</strong></div>
-                <div><span>Member Paid</span><strong>AED {selectedTxn.payableAmount.toFixed(2)}</strong></div>
+                <div><span>Total Paid</span><strong>AED {selectedTxn.payableAmount.toFixed(2)}</strong></div>
                 <div><span>Payment Method</span><strong>{selectedTxn.paymentMethod || "Card"}</strong></div>
                 <div><span>Status</span><strong className="pv-green-text">{selectedTxn.paymentStatus}</strong></div>
               </div>
+              <button
+                type="button"
+                className="pv-primary-btn"
+                onClick={() => {
+                  setNotice(`Downloaded INV-PV-${selectedTxn.transactionRef || "1024"}.pdf (prototype)`);
+                  setSheet("");
+                }}
+              >
+                Download PDF Invoice
+              </button>
             </div>
           )}
         </BottomSheet>
